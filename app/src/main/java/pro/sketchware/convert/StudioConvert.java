@@ -228,6 +228,24 @@ public final class StudioConvert {
             fileMgr.j(); // rebuild xml/java name lists BEFORE writing
             fileMgr.l(); // write the file list (all pages)
 
+            java.util.Set<String> rasterImages = new java.util.HashSet<>();
+            File[] resSub = resDir.listFiles();
+            if (resSub != null) {
+                for (File d : resSub) {
+                    if (!d.isDirectory() || !(d.getName().startsWith("drawable")
+                            || d.getName().startsWith("mipmap"))) continue;
+                    File[] fs = d.listFiles();
+                    if (fs == null) continue;
+                    for (File f : fs) {
+                        String fn = f.getName().toLowerCase(Locale.ROOT);
+                        if (fn.endsWith(".png") || fn.endsWith(".jpg")
+                                || fn.endsWith(".jpeg") || fn.endsWith(".webp")
+                                || fn.endsWith(".gif")) {
+                            rasterImages.add(fn.substring(0, fn.lastIndexOf('.')));
+                        }
+                    }
+                }
+            }
             a.a.a.eC data = jC.a(scId, false);
             int totalViews = 0;
             int totalBlocks = 0;
@@ -240,7 +258,7 @@ public final class StudioConvert {
                 File layout = new File(resDir, "layout/" + layoutName + ".xml");
                 List<ViewBean> beans = new ArrayList<>();
                 if (layout.exists()) {
-                    beans = parseLayout(layout, strings, colors);
+                    beans = parseLayout(layout, strings, colors, rasterImages);
                 }
                 if (beans.isEmpty()) {
                     beans = fallbackViews(a.className, layoutName);
@@ -571,7 +589,8 @@ public final class StudioConvert {
     }
 
     private static List<ViewBean> parseLayout(File layout, Map<String, String> strings,
-                                              Map<String, String> colors) throws Exception {
+                                              Map<String, String> colors,
+                                              java.util.Set<String> rasterImages) throws Exception {
         List<ViewBean> beans = new ArrayList<>();
         Map<String, Integer> counters = new HashMap<>();
         XmlPullParser p = Xml.newPullParser();
@@ -661,7 +680,12 @@ public final class StudioConvert {
                     b.image.resName = "";
                     String src = attr(p, "src");
                     if (src.startsWith("@drawable/") || src.startsWith("@mipmap/")) {
-                        b.image.resName = src.substring(src.indexOf('/') + 1);
+                        String rn = src.substring(src.indexOf('/') + 1);
+                        // vector/drawable XML is not copied; referencing it
+                        // breaks the build, so only keep real raster images
+                        if (rasterImages.contains(rn.toLowerCase(Locale.ROOT))) {
+                            b.image.resName = rn;
+                        }
                     }
                     beans.add(b);
                     stack.add(id);
