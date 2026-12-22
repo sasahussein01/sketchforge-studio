@@ -410,7 +410,7 @@ public final class ForgeTemplates {
                 if (code == null) {
                     BlockBean perm = new BlockBean(String.valueOf(bid++),
                             "Permission Command Block: add %m.Permission", " ", "addPermission");
-                    perm.parameters.add("INTERNET");
+                    perm.parameters.add("Manifest.permission.INTERNET");
                     initBlocks.add(perm);
                 } else {
                     initBlocks.add(addSource(bid++, code));

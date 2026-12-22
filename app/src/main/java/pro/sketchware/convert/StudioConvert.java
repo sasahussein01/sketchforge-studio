@@ -263,7 +263,7 @@ public final class StudioConvert {
                     String shortPerm = perm.replace("android.permission.", "");
                     BlockBean b = new BlockBean(String.valueOf(bid++),
                             "Permission Command Block: add %m.Permission", " ", "addPermission");
-                    b.parameters.add(shortPerm);
+                    b.parameters.add("Manifest.permission." + shortPerm);
                     init.add(b);
                 }
                 for (String stmt : conv.initStatements) {

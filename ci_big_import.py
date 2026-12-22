@@ -138,7 +138,8 @@ check("preview not empty (main page views visible)",
 # Page navigation: open the design drawer (END side) and switch page
 navigated = False
 for attempt in range(3):
-    sh("adb", "shell", "input", "swipe", "1070", "1200", "200", "1200", "350")
+    # bottom page selector (main.xml dropdown) next to Run
+    sh("adb", "shell", "input", "tap", "330", "2200")
     time.sleep(2)
     shot("32-big-page-list")
     listing = ui_text()
