@@ -200,6 +200,8 @@ for perm in ["POST_NOTIFICATIONS", "READ_EXTERNAL_STORAGE",
        f"android.permission.{perm}")
 sh("adb", "shell", "appops", "set", "--uid", "pro.sketchware",
    "MANAGE_EXTERNAL_STORAGE", "allow")
+sh("adb", "shell", "appops", "set", "--uid", "pro.sketchware",
+   "REQUEST_INSTALL_PACKAGES", "allow")
 sh("adb", "push", "sample-android-studio.zip", "/sdcard/Download/sample-android-studio.zip")
 
 # Import via autotest intent
@@ -247,6 +249,12 @@ if sc_id:
         log = sh("adb", "logcat", "-d", "-t", "300").stdout
         if "BUILD SUCCESSFUL" in log or "successfully" in log.lower():
             built = True
+        ui_now = " ".join(n.get("text", "") for n in nodes())
+        if "install unknown apps" in ui_now or "Do you want to install" in ui_now:
+            print("build finished, install prompt shown", flush=True)
+            built = True
+            tap_text("CANCEL", exact=True)
+            break
         if apk.strip():
             print("apk found:", apk, flush=True)
             built = True
@@ -254,6 +262,8 @@ if sc_id:
         if i % 6 == 0:
             shot(f"22-building-{i}")
             print("waiting build...", i, flush=True)
+    tap_text("CANCEL", exact=True)
+    time.sleep(2)
     shot("23-after-run")
     check("imported project builds (APK or success log)", built)
 
