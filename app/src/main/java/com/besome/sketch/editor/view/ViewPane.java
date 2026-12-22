@@ -62,6 +62,7 @@ import com.besome.sketch.editor.view.item.ItemTabLayout;
 import com.besome.sketch.editor.view.item.ItemTextView;
 import com.besome.sketch.editor.view.item.ItemVerticalScrollView;
 import com.besome.sketch.editor.view.item.ItemWebView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import pro.sketchware.utility.SafeCrashlytics;
@@ -1311,9 +1312,24 @@ public class ViewPane extends RelativeLayout {
         } else {
             textView.setTextColor(PropertiesUtil.parseColor(colorsEditorManager.getColorValue(context, viewBean.text.resTextColor, 3, material3LibraryManager.canUseNightVariantColors())));
         }
-        textView.setTextSize(viewBean.text.textSize);
-        textView.setLines(viewBean.text.line);
-        textView.setSingleLine(viewBean.text.singleLine != 0);
+        if (viewBean.text.textSize > 0) {
+            textView.setTextSize(viewBean.text.textSize);
+        }
+        // Material Chip is single-line only: setSingleLine(false) (and
+        // multi-line counts) throw UnsupportedOperationException, which
+        // crashed the design editor when a Chip was added with the bean
+        // defaults (singleLine == 0). Skip line properties for Chip and
+        // guard any other Material view that rejects them.
+        if (!(textView instanceof Chip)) {
+            try {
+                if (viewBean.text.line > 0) {
+                    textView.setLines(viewBean.text.line);
+                }
+                textView.setSingleLine(viewBean.text.singleLine != 0);
+            } catch (UnsupportedOperationException ignored) {
+                // View does not support line-count properties; keep its default.
+            }
+        }
     }
 
     public String getXmlString(String key) {

@@ -177,6 +177,45 @@ time.sleep(5)
 shot("11-after-create")
 
 shot("12-design-editor")
+
+# Regression test: add Material 3 widgets (Chip crashed the editor with
+# "Chip does not support multi-line text") by long-press dragging from the
+# palette onto the canvas, exactly as a user does.
+def find_palette_item(title):
+    for _ in range(14):
+        for node in nodes():
+            if node.get("text", "") == title:
+                m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+                if m and int(m.group(3)) < 400:  # palette column only
+                    return ((int(m.group(1)) + int(m.group(3))) // 2,
+                            (int(m.group(2)) + int(m.group(4))) // 2)
+        sh("adb", "shell", "input", "swipe", "175", "1900", "175", "800", "350")
+        time.sleep(1)
+    return None
+
+def drag_to_canvas(title, drop_y):
+    pos = find_palette_item(title)
+    print("palette item", title, pos, flush=True)
+    if not pos:
+        return False
+    x, y = pos
+    sh("adb", "shell", "input", "motionevent", "DOWN", str(x), str(y))
+    time.sleep(1.2)  # long-press picks the widget up
+    for step in range(1, 11):
+        mx = x + (700 - x) * step // 10
+        my = y + (drop_y - y) * step // 10
+        sh("adb", "shell", "input", "motionevent", "MOVE", str(mx), str(my))
+        time.sleep(0.15)
+    sh("adb", "shell", "input", "motionevent", "UP", "700", str(drop_y))
+    time.sleep(2)
+    return True
+
+for title, drop_y in [("Assist Chip", 800), ("Filter Chip", 950),
+                      ("M3 Slider", 1100), ("Material Switch", 1250),
+                      ("M3 Filled Button", 1400)]:
+    drag_to_canvas(title, drop_y)
+shot("12b-material3-added")
+
 if tap_text("Event", exact=True):
     time.sleep(3)
     shot("13-event-tab")
