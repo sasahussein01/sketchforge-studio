@@ -122,13 +122,16 @@ public class ForgeHubActivity extends AppCompatActivity {
         dot.setLayoutParams(lp(dp(6), dp(6)));
         row.addView(dot);
         TextView t = text(parent, title, 17, true, false);
+        t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams tp = lp(0, ViewGroup.LayoutParams.WRAP_CONTENT);
         tp.weight = 1;
         tp.setMarginStart(dp(8));
         t.setLayoutParams(tp);
         row.addView(t);
         if (hint != null) {
-            row.addView(text(parent, hint, 12, false, true));
+            TextView h = text(parent, hint, 12, false, true);
+            h.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+            row.addView(h);
         }
         parent.addView(row);
     }
@@ -401,6 +404,7 @@ public class ForgeHubActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(24), dp(20), dp(32));
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root);
 
         // Header: logo badge + name + one primary action
