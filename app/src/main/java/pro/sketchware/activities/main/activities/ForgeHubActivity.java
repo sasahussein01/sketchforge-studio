@@ -112,28 +112,32 @@ public class ForgeHubActivity extends AppCompatActivity {
 
     /** Section title row: small gold dot + title + optional trailing hint. */
     private void sectionTitle(LinearLayout parent, String title, String hint) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutParams(lpMargins(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 2, 22, 2, 10));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setLayoutParams(lpMargins(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 2, 22, 2, 10));
         View dot = new View(this);
         dot.setBackground(rounded(ForgeUi.GOLD, 3));
         dot.setLayoutParams(lp(dp(6), dp(6)));
         row.addView(dot);
         TextView t = text(parent, title, 17, true, false);
-        t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams tp = lp(0, ViewGroup.LayoutParams.WRAP_CONTENT);
         tp.weight = 1;
         tp.setMarginStart(dp(8));
         t.setLayoutParams(tp);
+        t.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         row.addView(t);
+        col.addView(row);
         if (hint != null) {
             TextView h = text(parent, hint, 12, false, true);
-            h.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-            row.addView(h);
+            h.setGravity(Gravity.END);
+            h.setPadding(0, dp(2), 0, 0);
+            col.addView(h);
         }
-        parent.addView(row);
+        parent.addView(col);
     }
 
     // ---------------------------------------------------------------- data
