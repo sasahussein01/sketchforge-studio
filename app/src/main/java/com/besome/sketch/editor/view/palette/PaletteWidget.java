@@ -6,6 +6,9 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -162,6 +165,58 @@ public class PaletteWidget extends LinearLayout {
         titleWidgets.setText(Helper.getResString(R.string.view_panel_title_widgets));
         scrollView = findViewById(R.id.scv);
         cardView = findViewById(R.id.cardView);
+        EditText search = findViewById(R.id.palette_search);
+        if (search != null) {
+            search.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+                @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+                    filterPalette(s.toString().trim().toLowerCase());
+                }
+                @Override public void afterTextChanged(Editable s) {}
+            });
+        }
+    }
+
+    /** Instant palette search: filters every widget entry by its label. */
+    public void filterPalette(String query) {
+        filterContainer(layoutContainer, query);
+        filterContainer(widgetsContainer, query);
+        titleLayouts.setVisibility(hasVisibleChild(layoutContainer) ? VISIBLE : GONE);
+        titleWidgets.setVisibility(hasVisibleChild(widgetsContainer) ? VISIBLE : GONE);
+    }
+
+    private boolean hasVisibleChild(LinearLayout container) {
+        for (int i = 0; i < container.getChildCount(); i++) {
+            if (container.getChildAt(i).getVisibility() == VISIBLE) return true;
+        }
+        return false;
+    }
+
+    private void filterContainer(LinearLayout container, String query) {
+        TextView pendingTitle = null;
+        boolean titleHasMatch = false;
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (child instanceof TextView && !(child instanceof com.besome.sketch.lib.base.BaseWidget)) {
+                if (pendingTitle != null) {
+                    pendingTitle.setVisibility(titleHasMatch || query.isEmpty() ? VISIBLE : GONE);
+                }
+                pendingTitle = (TextView) child;
+                titleHasMatch = false;
+                continue;
+            }
+            String label = "";
+            if (child instanceof com.besome.sketch.lib.base.BaseWidget) {
+                label = ((com.besome.sketch.lib.base.BaseWidget) child).getWidgetName();
+            }
+            boolean match = query.isEmpty()
+                    || (label != null && label.toLowerCase().contains(query));
+            child.setVisibility(match ? VISIBLE : GONE);
+            if (match) titleHasMatch = true;
+        }
+        if (pendingTitle != null) {
+            pendingTitle.setVisibility(titleHasMatch || query.isEmpty() ? VISIBLE : GONE);
+        }
     }
 
     public void removeWidgets() {
@@ -176,8 +231,9 @@ public class PaletteWidget extends LinearLayout {
         layoutParams.setMargins(dpToPx(4), dpToPx(4), dpToPx(4), dpToPx(4));
         titleView.setLayoutParams(layoutParams);
         titleView.setText(title);
-        titleView.setTextSize(12);
-        titleView.setTextColor(MaterialColors.getColor(titleView, R.attr.colorPrimary));
+        titleView.setTextSize(11);
+        titleView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        titleView.setTextColor(MaterialColors.getColor(titleView, com.google.android.material.R.attr.colorOnSurfaceVariant));
         target.addView(titleView);
     }
 
@@ -257,7 +313,7 @@ public class PaletteWidget extends LinearLayout {
         entry.setLayoutParams(layoutParams);
         entry.setText(title);
         entry.setTextSize(13);
-        entry.setTextColor(0xFFC8A96A);
+        entry.setTextColor(MaterialColors.getColor(entry, R.attr.colorOnSurface));
         entry.setPadding(dpToPx(8), dpToPx(10), dpToPx(8), dpToPx(10));
         entry.setOnClickListener(listener);
         widgetsContainer.addView(entry);

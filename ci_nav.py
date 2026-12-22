@@ -81,6 +81,11 @@ shot("03-home-projects")
 if tap_text("Forge", exact=True):
     time.sleep(4)
     shot("04-forge-hub")
+    sh("adb", "shell", "cmd", "uimode", "night", "yes")
+    time.sleep(3)
+    shot("04-forge-hub-dark")
+    sh("adb", "shell", "cmd", "uimode", "night", "no")
+    time.sleep(3)
     for _ in range(4):
         sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
         time.sleep(1)
@@ -138,6 +143,10 @@ if tap_text("Forge", exact=True):
                 print("mcp test done", flush=True)
             except Exception as e:
                 open("shots/mcp-test.txt", "w").write("mcp test error: " + repr(e))
+        for _ in range(3):
+            sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
+            time.sleep(0.8)
+        shot("04h-mcp-tunnel")
         back()
         time.sleep(1)
     if tap_text("Material"):
@@ -255,6 +264,20 @@ for title, drop_y in [("Assist Chip", 800), ("Filter Chip", 950),
     if title == "Assist Chip":
         shot("12a-chip-added")
 shot("12b-material3-added")
+# Palette search: tap search field, type Chip, screenshot filtered palette
+for node in nodes():
+    if "ابحث عن عنصر" in node.get("text", "") or "palette_search" in node.get("resource-id", ""):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if m:
+            tap_xy((int(m.group(1)) + int(m.group(3))) // 2,
+                   (int(m.group(2)) + int(m.group(4))) // 2)
+            time.sleep(1)
+            type_text("Chip")
+            time.sleep(1)
+            break
+shot("12c-palette-search")
+sh("adb", "shell", "input", "keyevent", "4")
+time.sleep(1)
 open("shots/material3-test.txt", "w").write("\n".join(drag_log))
 
 if tap_text("Event", exact=True):

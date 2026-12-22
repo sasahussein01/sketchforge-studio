@@ -68,7 +68,7 @@ public final class Material3ItemFactory {
     public static View create(Context context, ViewBean bean) {
         Material3Widgets.Spec spec = Material3Widgets.byType(bean.type);
         if (spec == null) return null;
-        return switch (spec.kind) {
+        View created = switch (spec.kind) {
             case "button", "gradientbutton", "iconbutton" -> new ItemM3Button(context, spec);
             case "fab" -> new ItemM3Fab(context);
             case "extfab" -> new ItemM3ExtendedFab(context);
@@ -98,6 +98,80 @@ public final class Material3ItemFactory {
             case "videoplayer", "mapplaceholder", "camera" -> new ItemM3Placeholder(context, spec);
             default -> null;
         };
+        if (created != null) applyCalmAccent(created);
+        return created;
+    }
+
+    /**
+     * SketchForge calm accent: Material widgets on the canvas use the
+     * champagne-gold signal instead of the baseline purple, matching the
+     * app's quiet premium style in light and dark.
+     */
+    private static final int GOLD = 0xFFC8A96A;
+    private static final int ON_GOLD = 0xFF2B2118;
+
+    public static void applyCalmAccent(View view) {
+        if (view instanceof MaterialButton button) {
+            // Filled buttons get gold; outlined/text keep a gold label only.
+            if (button.getStrokeWidth() > 0) {
+                button.setTextColor(GOLD);
+                button.setStrokeColor(ColorStateList.valueOf(GOLD));
+            } else if (button.getBackgroundTintList() != null) {
+                button.setBackgroundTintList(ColorStateList.valueOf(GOLD));
+                button.setTextColor(ON_GOLD);
+                button.setIconTint(ColorStateList.valueOf(ON_GOLD));
+            } else {
+                button.setTextColor(GOLD);
+            }
+        } else if (view instanceof Chip chip) {
+            chip.setChipBackgroundColor(ColorStateList.valueOf(
+                    MaterialColors.getColor(chip,
+                            com.google.android.material.R.attr.colorSurfaceContainerHigh,
+                            Color.LTGRAY)));
+            chip.setTextColor(MaterialColors.getColor(chip, R.attr.colorOnSurface,
+                    Color.DKGRAY));
+            chip.setChipStrokeColor(ColorStateList.valueOf(
+                    MaterialColors.getColor(chip,
+                            com.google.android.material.R.attr.colorOutlineVariant,
+                            Color.GRAY)));
+            chip.setCheckedIconTint(ColorStateList.valueOf(GOLD));
+        } else if (view instanceof Slider slider) {
+            slider.setTrackActiveTintList(ColorStateList.valueOf(GOLD));
+            slider.setThumbTintList(ColorStateList.valueOf(GOLD));
+            slider.setTrackInactiveTintList(ColorStateList.valueOf(0xFFD8D2C4));
+        } else if (view instanceof MaterialSwitch materialSwitch) {
+            materialSwitch.setThumbTintList(new ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}},
+                    new int[]{ON_GOLD, 0xFF8A8578}));
+            materialSwitch.setTrackTintList(new ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}},
+                    new int[]{GOLD, 0xFFD8D2C4}));
+        } else if (view instanceof MaterialCheckBox checkBox) {
+            checkBox.setButtonTintList(ColorStateList.valueOf(GOLD));
+        } else if (view instanceof MaterialRadioButton radio) {
+            radio.setButtonTintList(ColorStateList.valueOf(GOLD));
+        } else if (view instanceof LinearProgressIndicator indicator) {
+            indicator.setIndicatorColor(GOLD);
+            indicator.setTrackColor(0xFFD8D2C4);
+        } else if (view instanceof CircularProgressIndicator indicator) {
+            indicator.setIndicatorColor(GOLD);
+            indicator.setTrackColor(0xFFD8D2C4);
+        } else if (view instanceof TextInputLayout layout) {
+            layout.setBoxStrokeColor(GOLD);
+            layout.setHintTextColor(ColorStateList.valueOf(GOLD));
+        } else if (view instanceof FloatingActionButton fab) {
+            fab.setBackgroundTintList(ColorStateList.valueOf(GOLD));
+            fab.setImageTintList(ColorStateList.valueOf(ON_GOLD));
+        } else if (view instanceof ExtendedFloatingActionButton fab) {
+            fab.setBackgroundTintList(ColorStateList.valueOf(GOLD));
+            fab.setTextColor(ON_GOLD);
+            fab.setIconTint(ColorStateList.valueOf(ON_GOLD));
+        }
+        if (view instanceof android.view.ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyCalmAccent(group.getChildAt(i));
+            }
+        }
     }
 
     /**
@@ -109,6 +183,7 @@ public final class Material3ItemFactory {
     public static void applyBean(View view, ViewBean bean) {
         Material3Widgets.Spec spec = Material3Widgets.byType(bean.type);
         if (spec == null) return;
+        applyCalmAccent(view);
         String text = bean.text.text == null ? "" : bean.text.text;
         switch (spec.kind) {
             case "button", "iconbutton", "chip", "switch", "checkbox", "radio", "extfab" -> {
