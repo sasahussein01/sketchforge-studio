@@ -402,6 +402,202 @@ public class Gx {
                 classInfos = "Component.RequestNetwork";
                 break;
 
+            case "M3FilledButton":
+                classInfos = "View.Clickable.TextView.Button.M3FilledButton";
+                break;
+
+            case "M3TonalButton":
+                classInfos = "View.Clickable.TextView.Button.M3TonalButton";
+                break;
+
+            case "M3OutlinedButton":
+                classInfos = "View.Clickable.TextView.Button.M3OutlinedButton";
+                break;
+
+            case "M3TextButton":
+                classInfos = "View.Clickable.TextView.Button.M3TextButton";
+                break;
+
+            case "M3ElevatedButton":
+                classInfos = "View.Clickable.TextView.Button.M3ElevatedButton";
+                break;
+
+            case "M3Fab":
+                classInfos = "View.Clickable.M3Fab";
+                break;
+
+            case "M3ExtendedFab":
+                classInfos = "View.Clickable.TextView.Button.M3ExtendedFab";
+                break;
+
+            case "M3IconButton":
+                classInfos = "View.Clickable.TextView.Button.M3IconButton";
+                break;
+
+            case "M3AssistChip":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.M3AssistChip";
+                break;
+
+            case "M3FilterChip":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.M3FilterChip";
+                break;
+
+            case "M3InputChip":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.M3InputChip";
+                break;
+
+            case "M3SuggestionChip":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.M3SuggestionChip";
+                break;
+
+            case "M3Slider":
+                classInfos = "View.Clickable.M3Slider";
+                break;
+
+            case "MaterialSwitch":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.MaterialSwitch";
+                break;
+
+            case "MaterialCheckBox":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.MaterialCheckBox";
+                break;
+
+            case "MaterialRadioButton":
+                classInfos = "View.Clickable.TextView.Button.CompoundButton.MaterialRadioButton";
+                break;
+
+            case "M3TextFieldOutlined":
+                classInfos = "View.ViewGroup.M3TextFieldOutlined";
+                break;
+
+            case "M3TextFieldFilled":
+                classInfos = "View.ViewGroup.M3TextFieldFilled";
+                break;
+
+            case "M3ElevatedCard":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3ElevatedCard";
+                break;
+
+            case "M3FilledCard":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3FilledCard";
+                break;
+
+            case "M3OutlinedCard":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3OutlinedCard";
+                break;
+
+            case "M3Dialog":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3Dialog";
+                break;
+
+            case "M3BottomSheet":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3BottomSheet";
+                break;
+
+            case "M3NavigationBar":
+                classInfos = "View.ViewGroup.M3NavigationBar";
+                break;
+
+            case "M3NavigationRail":
+                classInfos = "View.ViewGroup.M3NavigationRail";
+                break;
+
+            case "M3NavigationDrawer":
+                classInfos = "View.ViewGroup.M3NavigationDrawer";
+                break;
+
+            case "M3Tabs":
+                classInfos = "View.ViewGroup.FrameLayout.HorizontalScrollView.M3Tabs";
+                break;
+
+            case "M3LinearProgress":
+                classInfos = "View.Clickable.M3LinearProgress";
+                break;
+
+            case "M3CircularProgress":
+                classInfos = "View.Clickable.M3CircularProgress";
+                break;
+
+            case "M3Snackbar":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3Snackbar";
+                break;
+
+            case "M3SearchBar":
+                classInfos = "View.ViewGroup.M3SearchBar";
+                break;
+
+            case "M3SegmentedButton":
+                classInfos = "View.ViewGroup.M3SegmentedButton";
+                break;
+
+            case "M3Badge":
+                classInfos = "View.Clickable.TextView.M3Badge";
+                break;
+
+            case "M3Divider":
+                classInfos = "View.M3Divider";
+                break;
+
+            case "M3ListItem":
+                classInfos = "View.Clickable.ViewGroup.LinearLayout.M3ListItem";
+                break;
+
+            case "M3TopAppBar":
+                classInfos = "View.ViewGroup.M3TopAppBar";
+                break;
+
+            case "M3DatePicker":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3DatePicker";
+                break;
+
+            case "M3TimePicker":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.M3TimePicker";
+                break;
+
+            case "ForgeGlassCard":
+                classInfos = "View.Clickable.ViewGroup.FrameLayout.ForgeGlassCard";
+                break;
+
+            case "ForgeGradientButton":
+                classInfos = "View.Clickable.TextView.Button.ForgeGradientButton";
+                break;
+
+            case "ForgeCircularPercent":
+                classInfos = "View.Clickable.ForgeCircularPercent";
+                break;
+
+            case "ForgeCounter":
+                classInfos = "View.Clickable.TextView.ForgeCounter";
+                break;
+
+            case "ForgeBarChart":
+                classInfos = "View.Clickable.ForgeBarChart";
+                break;
+
+            case "ForgeLineChart":
+                classInfos = "View.Clickable.ForgeLineChart";
+                break;
+
+            case "ForgeAudioPlayer":
+                classInfos = "View.Clickable.ViewGroup.LinearLayout.ForgeAudioPlayer";
+                break;
+
+            case "ForgeVideoPlayer":
+                classInfos = "View.Clickable.ForgeVideoPlayer";
+                break;
+
+            case "ForgeQrCode":
+                classInfos = "View.Clickable.ForgeQrCode";
+                break;
+
+            case "ForgeMapPlaceholder":
+                classInfos = "View.ViewGroup.FrameLayout.ForgeMapPlaceholder";
+                break;
+
+            case "ForgeCameraPreview":
+                classInfos = "View.Clickable.ForgeCameraPreview";
+                break;
+
             default:
                 classInfos = ComponentsHandler.c(className);
         }

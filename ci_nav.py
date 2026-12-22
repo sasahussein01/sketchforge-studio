@@ -77,10 +77,58 @@ tap_text("ALLOW", exact=True)
 time.sleep(2)
 shot("03-home-projects")
 
-# Forge Hub tab
+# Forge Hub tab + MCP + icon library
 if tap_text("Forge", exact=True):
     time.sleep(4)
     shot("04-forge-hub")
+    for _ in range(4):
+        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
+        time.sleep(1)
+    shot("04b-forge-tools")
+    if tap_text("MCP"):
+        time.sleep(3)
+        shot("04c-mcp")
+        if tap_text("تفعيل MCP"):
+            time.sleep(2)
+            shot("04d-mcp-enabled")
+            # Real MCP protocol test through adb forward using token from UI
+            try:
+                import json, urllib.request
+                xml = open("shots/04d-mcp-enabled.xml", encoding="utf-8", errors="ignore").read()
+                m = re.search(r"([0-9a-f]{48})", xml)
+                sh("adb", "forward", "tcp:8765", "tcp:8765")
+                out = []
+                if m:
+                    tok = m.group(1)
+                    for method, params in [("initialize", {}), ("tools/list", {}),
+                            ("tools/call", {"name": "list_projects", "arguments": {}})]:
+                        req = urllib.request.Request("http://127.0.0.1:8765/",
+                            data=json.dumps({"jsonrpc": "2.0", "id": 1,
+                                "method": method, "params": params}).encode(),
+                            headers={"Authorization": "Bearer " + tok,
+                                     "Content-Type": "application/json"})
+                        out.append(method + ": " + urllib.request.urlopen(req, timeout=10).read().decode()[:2000])
+                    # wrong token must be rejected
+                    try:
+                        req = urllib.request.Request("http://127.0.0.1:8765/",
+                            data=b"{}", headers={"Authorization": "Bearer wrong"})
+                        urllib.request.urlopen(req, timeout=10)
+                        out.append("wrong-token: NOT REJECTED")
+                    except Exception as e:
+                        out.append("wrong-token rejected: " + str(e))
+                else:
+                    out.append("token not found in UI")
+                open("shots/mcp-test.txt", "w").write("\n\n".join(out))
+                print("mcp test done", flush=True)
+            except Exception as e:
+                open("shots/mcp-test.txt", "w").write("mcp test error: " + repr(e))
+        back()
+        time.sleep(1)
+    if tap_text("Material"):
+        time.sleep(4)
+        shot("04e-icon-library")
+        back()
+        time.sleep(1)
     back()
 time.sleep(1)
 

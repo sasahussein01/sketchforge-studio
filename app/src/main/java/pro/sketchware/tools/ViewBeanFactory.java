@@ -25,12 +25,27 @@ public class ViewBeanFactory {
     public static int getConsideredTypeViewByName(String name, int def) {
         return switch (name) {
             //Add more here
-            case "MaterialSwitch" -> ViewBean.VIEW_TYPE_WIDGET_SWITCH;
+            case "MaterialSwitch" -> ViewBeans.VIEW_TYPE_M3_SWITCH;
             case "MaterialCardView", "CardView" -> ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW;
             case "TextInputEditText" -> ViewBean.VIEW_TYPE_WIDGET_EDITTEXT;
             //idk should I use ImageView(ViewBean.VIEW_TYPE_WIDGET_IMAGEVIEW) or Button(ViewBean.VIEW_TYPE_WIDGET_BUTTON)?
             case "ImageButton" -> ViewBean.VIEW_TYPE_WIDGET_IMAGEVIEW;
             case "NestedScrollView" -> ViewBean.VIEW_TYPE_LAYOUT_VSCROLLVIEW;
+            case "Chip" -> ViewBeans.VIEW_TYPE_M3_ASSIST_CHIP;
+            case "Slider" -> ViewBeans.VIEW_TYPE_M3_SLIDER;
+            case "MaterialCheckBox" -> ViewBeans.VIEW_TYPE_M3_CHECKBOX;
+            case "MaterialRadioButton" -> ViewBeans.VIEW_TYPE_M3_RADIO;
+            case "FloatingActionButton" -> ViewBeans.VIEW_TYPE_M3_FAB;
+            case "ExtendedFloatingActionButton" -> ViewBeans.VIEW_TYPE_M3_EXTENDED_FAB;
+            case "NavigationBarView" -> ViewBeans.VIEW_TYPE_M3_NAV_BAR;
+            case "NavigationRailView" -> ViewBeans.VIEW_TYPE_M3_NAV_RAIL;
+            case "NavigationView" -> ViewBeans.VIEW_TYPE_M3_NAV_DRAWER;
+            case "LinearProgressIndicator" -> ViewBeans.VIEW_TYPE_M3_LINEAR_PROGRESS;
+            case "CircularProgressIndicator" -> ViewBeans.VIEW_TYPE_M3_CIRCULAR_PROGRESS;
+            case "SearchBar" -> ViewBeans.VIEW_TYPE_M3_SEARCH_BAR;
+            case "MaterialButtonToggleGroup" -> ViewBeans.VIEW_TYPE_M3_SEGMENTED;
+            case "MaterialDivider" -> ViewBeans.VIEW_TYPE_M3_DIVIDER;
+            case "MaterialToolbar" -> ViewBeans.VIEW_TYPE_M3_TOP_APP_BAR;
             default -> def;
         };
     }

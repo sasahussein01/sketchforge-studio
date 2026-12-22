@@ -292,6 +292,11 @@
         <activity android:name="pro.sketchware.activities.resourceseditor.ResourcesEditorActivity" />
 
         <activity
+            android:name="pro.sketchware.mcp.McpActivity"
+            android:exported="false"
+            android:label="MCP" />
+
+        <activity
             android:name="com.besome.sketch.editor.manage.library.material3.Material3LibraryActivity"
             android:configChanges="orientation|screenSize" />
 
@@ -324,6 +329,11 @@
         <activity
             android:name=".activities.preview.LayoutPreviewActivity"
             android:configChanges="orientation|screenSize" />
+
+        <activity
+            android:name="pro.sketchware.material3.icons.MaterialIconLibraryActivity"
+            android:configChanges="orientation|screenSize"
+            android:windowSoftInputMode="adjustResize" />
 
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"

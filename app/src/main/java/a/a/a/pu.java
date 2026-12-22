@@ -48,7 +48,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import pro.sketchware.R;
-import pro.sketchware.activities.importicon.ImportIconActivity;
+import pro.sketchware.material3.icons.MaterialIconLibraryActivity;
 import pro.sketchware.databinding.FrManageImageListBinding;
 import pro.sketchware.databinding.ManageImageListItemBinding;
 import pro.sketchware.utility.FilePathUtil;
@@ -269,8 +269,9 @@ public class pu extends qA {
     }
 
     private void openImportIconActivity() {
-        Intent intent = new Intent(requireActivity(), ImportIconActivity.class);
+        Intent intent = new Intent(requireActivity(), MaterialIconLibraryActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra("return_icon", true);
         intent.putExtra("sc_id", sc_id);
         intent.putStringArrayListExtra("imageNames", getAllImageNames());
         openImportIconActivity.launch(intent);

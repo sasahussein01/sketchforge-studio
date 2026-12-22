@@ -29,6 +29,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import pro.sketchware.activities.about.AboutActivity;
+import pro.sketchware.mcp.McpActivity;
+import pro.sketchware.material3.icons.MaterialIconLibraryActivity;
 import pro.sketchware.activities.settings.SettingsActivity;
 
 /**
@@ -167,6 +169,47 @@ public class ForgeHubActivity extends AppCompatActivity {
         zos.closeEntry();
     }
 
+    private void createFromTemplate(String name) {
+        try {
+            String id = a.a.a.lC.b();
+            java.util.HashMap<String, Object> m = new java.util.HashMap<>();
+            m.put("sc_id", id);
+            m.put("my_app_name", name);
+            m.put("my_ws_name", "Template" + id);
+            m.put("my_sc_pkg_name", "com.forge.template" + id);
+            m.put("sc_ver_name", "1.0");
+            m.put("sc_ver_code", "1");
+            m.put("sketchware_ver", "7.0.0");
+            m.put("color_primary", -16777216);
+            m.put("color_primary_dark", -16777216);
+            m.put("color_accent", -3550822);
+            m.put("color_control_highlight", -3550822);
+            m.put("color_control_normal", -3550822);
+            m.put("custom_icon", false);
+            a.a.a.lC.a(id, m);
+            new File(Environment.getExternalStorageDirectory(),
+                    ".sketchware/data/" + id).mkdirs();
+            Toast.makeText(this, "تم إنشاء مشروع من قالب: " + name,
+                    Toast.LENGTH_LONG).show();
+            loadProjects();
+        } catch (Exception e) {
+            Toast.makeText(this, "فشل إنشاء القالب: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showFavorites() {
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("forge_favorites", MODE_PRIVATE);
+        java.util.Set<String> favs = prefs.getStringSet("projects",
+                new java.util.HashSet<>());
+        if (favs == null || favs.isEmpty()) {
+            results.setText("لا مفضلة بعد. ابحث عن مشروع ثم أضفه من نتائج البحث لاحقًا.");
+        } else {
+            results.setText("المفضلة:\n• " + String.join("\n• ", favs));
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -211,12 +254,15 @@ public class ForgeHubActivity extends AppCompatActivity {
                 "متصفح ويب بسيط", "لعبة تخمين الرقم", "تطبيق طقس", "دردشة محلية"
         };
         for (String name : names) {
-            templates.addView(actionButton(name, v -> Toast.makeText(this,
-                    "أنشئ مشروعًا جديدًا باسم: " + name + " ثم صمّمه من المحرر",
-                    Toast.LENGTH_LONG).show()));
+            templates.addView(actionButton(name, v -> createFromTemplate(name)));
         }
 
         LinearLayout tools = section(root, "أدوات واختصارات");
+        tools.addView(actionButton("MCP — تحكم الوكيل بالتوكن", v ->
+                startActivity(new Intent(this, McpActivity.class))));
+        tools.addView(actionButton("مكتبة أيقونات Material", v ->
+                startActivity(new Intent(this, MaterialIconLibraryActivity.class))));
+        tools.addView(actionButton("المفضلة", v -> showFavorites()));
         tools.addView(actionButton("نسخ احتياطي لكل المشاريع (ZIP)", v -> backupAll()));
         tools.addView(actionButton("الإعدادات", v ->
                 startActivity(new Intent(this, SettingsActivity.class))));

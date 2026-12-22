@@ -213,7 +213,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
     }
 
     public void l() {
-        countItems = new int[99];
+        countItems = new int[128];
     }
 
     private void showMoreProperties() {
@@ -952,6 +952,16 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         View extraWidget = paletteWidget.extraWidget(str, str2, str3);
         extraWidget.setClickable(true);
         extraWidget.setOnTouchListener(this);
+    }
+
+    /** Opens the Material icon library (browse mode) from the palette. */
+    public void addMaterialIconsEntry() {
+        paletteWidget.addActionEntry("Material Icons Library \u203a", view -> {
+            android.content.Intent intent = new android.content.Intent(
+                    getContext(), pro.sketchware.material3.icons.MaterialIconLibraryActivity.class);
+            intent.putExtra("sc_id", a);
+            getContext().startActivity(intent);
+        });
     }
 
     private boolean isViewAnIconBase(View view) {

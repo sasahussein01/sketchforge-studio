@@ -103,6 +103,7 @@ import mod.agus.jcoderz.editor.view.item.ItemVideoView;
 import mod.bobur.XmlToSvgConverter;
 import mod.hey.studios.util.ProjectFile;
 import pro.sketchware.R;
+import pro.sketchware.material3.Material3ItemFactory;
 import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
 import pro.sketchware.activities.resourceseditor.components.utils.StringsEditorManager;
 import pro.sketchware.managers.inject.InjectRootLayoutManager;
@@ -224,10 +225,19 @@ public class ViewPane extends RelativeLayout {
     }
 
     public void initialize(String sc_id, boolean isPreviewMode) {
+        initialize(sc_id, isPreviewMode, null);
+    }
+
+    /** forceDark != null forces the preview theme (professional preview toggle). */
+    public void initialize(String sc_id, boolean isPreviewMode, Boolean forceDark) {
         this.sc_id = sc_id;
         material3LibraryManager = new Material3LibraryManager(getContext(), sc_id);
         colorsEditorManager = new ColorsEditorManager();
-        int viewEditorThemeOverlay = material3LibraryManager.getViewEditorThemeOverlay();
+        int viewEditorThemeOverlay = forceDark == null
+                ? material3LibraryManager.getViewEditorThemeOverlay()
+                : (forceDark
+                        ? R.style.ThemeOverlay_SketchwarePro_ViewEditor_Material3_NON_DYNAMIC_Dark
+                        : R.style.ThemeOverlay_SketchwarePro_ViewEditor_Material3_NON_DYNAMIC_Light);
         context = new ContextThemeWrapper(getContext(), viewEditorThemeOverlay);
         svgUtils = new SvgUtils(context);
         svgUtils.initImageLoader();
@@ -327,6 +337,10 @@ public class ViewPane extends RelativeLayout {
     }
 
     private View getUnknownItemView(ViewBean bean) {
+        View material3Item = Material3ItemFactory.create(context, bean);
+        if (material3Item != null) {
+            return material3Item;
+        }
         bean.type = ViewBean.VIEW_TYPE_LAYOUT_LINEAR;
         return new ItemLinearLayout(context);
     }
@@ -625,6 +639,7 @@ public class ViewPane extends RelativeLayout {
         if (!elevation.isEmpty()) {
             view.setElevation(PropertiesUtil.resolveSize(elevation, 0));
         }
+        Material3ItemFactory.applyBean(view, viewBean);
         view.setVisibility(VISIBLE);
         if (view instanceof EditorListItem listItem) {
             String listitem = injectHandler.getAttributeValueOf("listitem");

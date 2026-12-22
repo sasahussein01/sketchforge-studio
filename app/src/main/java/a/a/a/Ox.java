@@ -207,7 +207,8 @@ public class Ox {
                         } else if (!toNotAdd.contains("app:backgroundTint") && !injectHandler.contains("backgroundTint")) {
                             nx.addAttribute("app", "backgroundTint", formatColor(color));
                         }
-                    } else if (type == ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW) {
+                    } else if (type == ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW
+                            || nx.c().equals("MaterialCardView")) {
                         if (!toNotAdd.contains("app:cardBackgroundColor") && !injectHandler.contains("cardBackgroundColor") && backgroundResColor != null) {
                             if (backgroundResColor.startsWith("?") || backgroundResColor.startsWith("@color/")) {
                                 nx.addAttribute("app", "cardBackgroundColor", backgroundResColor);
@@ -217,7 +218,9 @@ public class Ox {
                         } else if (!toNotAdd.contains("app:cardBackgroundColor") && !injectHandler.contains("cardBackgroundColor")) {
                             nx.addAttribute("app", "cardBackgroundColor", formatColor(color));
                         }
-                    } else if (nx.c().equals("MaterialButton")) {
+                    } else if (nx.c().equals("MaterialButton")
+                            || nx.c().equals("FloatingActionButton")
+                            || nx.c().equals("ExtendedFloatingActionButton")) {
                         if (!toNotAdd.contains("app:backgroundTint") && !injectHandler.contains("backgroundTint")) {
                             nx.addAttribute("app", "backgroundTint", backgroundResColor == null ? formatColor(color) : backgroundResColor);
                         }
@@ -250,7 +253,8 @@ public class Ox {
                     if (!toNotAdd.contains("app:contentScrim") && !injectHandler.contains("contentScrim")) {
                         nx.addAttribute("app", "contentScrim", "?attr/colorPrimary");
                     }
-                } else if (type == ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW) {
+                } else if (type == ViewBeans.VIEW_TYPE_LAYOUT_CARDVIEW
+                        || nx.c().equals("MaterialCardView")) {
                     if (!toNotAdd.contains("app:cardBackgroundColor") && !injectHandler.contains("cardBackgroundColor")) {
                         nx.addAttribute("app", "cardBackgroundColor", "@android:color/transparent");
                     }
@@ -424,12 +428,17 @@ public class Ox {
                 writeLayoutGravity(widgetTag, viewBean);
             }
         }
+        boolean hasChildBeans = false;
         if (viewBean.getClassInfo().a("ViewGroup")) {
             for (ViewBean bean : views) {
                 if (bean.parent != null && bean.parent.equals(viewBean.id)) {
+                    hasChildBeans = true;
                     writeWidget(widgetTag, bean);
                 }
             }
+        }
+        if (!hasChildBeans) {
+            writeMaterial3SyntheticChildren(widgetTag, viewBean);
         }
         if (!viewBean.inject.isEmpty()) {
             widgetTag.addAttributeValue(viewBean.inject.replaceAll(" ", ""));
@@ -466,6 +475,113 @@ public class Ox {
             }
         }
         nx.addChildNode(widgetTag);
+    }
+
+
+    /**
+     * SketchForge Material 3: widgets whose real form needs child views that
+     * are not separate beans (TextField's edit text, segmented buttons, list
+     * item / dialog / sheet / snackbar / picker / audio content) get real
+     * child tags in the generated layout. Only when the user has not dropped
+     * their own children inside. NavigationBar/Rail/Drawer and Tabs generate
+     * as empty containers: their items come from a menu resource / code, add
+     * app:menu via the inject property after creating the menu.
+     */
+    private void writeMaterial3SyntheticChildren(XmlBuilder widgetTag, ViewBean viewBean) {
+        String label = viewBean.text.text == null || viewBean.text.text.isEmpty()
+                ? "Label" : escapeXML(viewBean.text.text);
+        switch (viewBean.type) {
+            case ViewBeans.VIEW_TYPE_M3_TEXTFIELD_OUTLINED,
+                 ViewBeans.VIEW_TYPE_M3_TEXTFIELD_FILLED -> {
+                XmlBuilder editText = new XmlBuilder(
+                        "com.google.android.material.textfield.TextInputEditText");
+                editText.addAttribute("android", "layout_width", "match_parent");
+                editText.addAttribute("android", "layout_height", "wrap_content");
+                widgetTag.addChildNode(editText);
+            }
+            case ViewBeans.VIEW_TYPE_M3_SEGMENTED -> {
+                for (String segment : new String[]{"Day", "Week", "Month"}) {
+                    XmlBuilder button = new XmlBuilder(
+                            "com.google.android.material.button.MaterialButton");
+                    button.addAttribute(null, "style",
+                            "@style/Widget.Material3.Button.OutlinedButton");
+                    button.addAttribute("android", "layout_width", "wrap_content");
+                    button.addAttribute("android", "layout_height", "wrap_content");
+                    button.addAttribute("android", "text", segment);
+                    widgetTag.addChildNode(button);
+                }
+            }
+            case ViewBeans.VIEW_TYPE_M3_LIST_ITEM -> {
+                XmlBuilder column = new XmlBuilder("LinearLayout");
+                column.addAttribute("android", "layout_width", "0dp");
+                column.addAttribute("android", "layout_height", "wrap_content");
+                column.addAttribute("android", "layout_weight", "1");
+                column.addAttribute("android", "orientation", "vertical");
+                column.addChildNode(syntheticText(label, "16sp", null));
+                column.addChildNode(syntheticText("Supporting text", "14sp",
+                        "?attr/colorOnSurfaceVariant"));
+                widgetTag.addChildNode(column);
+            }
+            case ViewBeans.VIEW_TYPE_M3_AUDIO_PLAYER -> {
+                widgetTag.addChildNode(syntheticText("Play", "14sp", "?attr/colorPrimary"));
+                XmlBuilder column = new XmlBuilder("LinearLayout");
+                column.addAttribute("android", "layout_width", "0dp");
+                column.addAttribute("android", "layout_height", "wrap_content");
+                column.addAttribute("android", "layout_weight", "1");
+                column.addAttribute("android", "orientation", "vertical");
+                column.addChildNode(syntheticText(label, "16sp", null));
+                XmlBuilder progress = new XmlBuilder(
+                        "com.google.android.material.progressindicator.LinearProgressIndicator");
+                progress.addAttribute("android", "layout_width", "match_parent");
+                progress.addAttribute("android", "layout_height", "wrap_content");
+                progress.addAttribute("app", "indeterminate", "false");
+                column.addChildNode(progress);
+                widgetTag.addChildNode(column);
+            }
+            case ViewBeans.VIEW_TYPE_M3_DIALOG, ViewBeans.VIEW_TYPE_M3_BOTTOM_SHEET,
+                 ViewBeans.VIEW_TYPE_M3_DATE_PICKER, ViewBeans.VIEW_TYPE_M3_TIME_PICKER -> {
+                XmlBuilder column = new XmlBuilder("LinearLayout");
+                column.addAttribute("android", "layout_width", "match_parent");
+                column.addAttribute("android", "layout_height", "wrap_content");
+                column.addAttribute("android", "orientation", "vertical");
+                column.addChildNode(syntheticText(label, "18sp", null));
+                String body = switch (viewBean.type) {
+                    case ViewBeans.VIEW_TYPE_M3_DIALOG -> "Supporting text for this dialog.";
+                    case ViewBeans.VIEW_TYPE_M3_BOTTOM_SHEET -> "Sheet content goes here.";
+                    case ViewBeans.VIEW_TYPE_M3_DATE_PICKER -> "Mon, Jan 1";
+                    default -> "12:00 PM";
+                };
+                column.addChildNode(syntheticText(body, "14sp", "?attr/colorOnSurfaceVariant"));
+                widgetTag.addChildNode(column);
+            }
+            case ViewBeans.VIEW_TYPE_M3_SNACKBAR -> {
+                XmlBuilder row = new XmlBuilder("LinearLayout");
+                row.addAttribute("android", "layout_width", "match_parent");
+                row.addAttribute("android", "layout_height", "wrap_content");
+                row.addAttribute("android", "orientation", "horizontal");
+                row.addAttribute("android", "gravity", "center_vertical");
+                XmlBuilder message = syntheticText(label, "14sp", "#FFFFFF");
+                message.addAttribute("android", "layout_weight", "1");
+                message.addAttribute("android", "layout_width", "0dp");
+                row.addChildNode(message);
+                row.addChildNode(syntheticText("Action", "14sp", "#C8A96A"));
+                widgetTag.addChildNode(row);
+            }
+            default -> {
+            }
+        }
+    }
+
+    private XmlBuilder syntheticText(String text, String textSize, String textColor) {
+        XmlBuilder textView = new XmlBuilder("TextView");
+        textView.addAttribute("android", "layout_width", "wrap_content");
+        textView.addAttribute("android", "layout_height", "wrap_content");
+        textView.addAttribute("android", "text", text);
+        textView.addAttribute("android", "textSize", textSize);
+        if (textColor != null) {
+            textView.addAttribute("android", "textColor", textColor);
+        }
+        return textView;
     }
 
     private void writeFabView(XmlBuilder nx, ViewBean viewBean) {
@@ -882,6 +998,10 @@ public class Ox {
             case ViewBean.VIEW_TYPE_WIDGET_CHECKBOX:
             case ViewBean.VIEW_TYPE_WIDGET_SWITCH:
             case ViewBeans.VIEW_TYPE_WIDGET_RADIOBUTTON:
+            case ViewBeans.VIEW_TYPE_M3_SWITCH:
+            case ViewBeans.VIEW_TYPE_M3_CHECKBOX:
+            case ViewBeans.VIEW_TYPE_M3_RADIO:
+            case ViewBeans.VIEW_TYPE_M3_FILTER_CHIP:
                 if (viewBean.checked == 1 && !toNotAdd.contains("android:checked") && !injectHandler.contains("checked")) {
                     nx.addAttribute("android", "checked", "true");
                 }

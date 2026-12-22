@@ -48,6 +48,8 @@ import mod.agus.jcoderz.editor.view.palette.IconTimePicker;
 import mod.agus.jcoderz.editor.view.palette.IconVideoView;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
+import pro.sketchware.material3.IconMaterial3Widget;
+import pro.sketchware.material3.Material3Widgets;
 import pro.sketchware.widgets.IconCustomWidget;
 
 public class PaletteWidget extends LinearLayout {
@@ -206,7 +208,10 @@ public class PaletteWidget extends LinearLayout {
             case "OTPView" -> new IconOTPView(context);
             case "CodeView" -> new IconCodeView(context);
             case "RecyclerView" -> new IconRecyclerView(context);
-            default -> new IconBase(context);
+            default -> {
+                Material3Widgets.Spec spec = Material3Widgets.byTitle(title);
+                yield spec != null ? new IconMaterial3Widget(context, spec) : new IconBase(context);
+            }
         };
         if (tag != null && !tag.isEmpty()) {
             iconBase.setTag(tag);
@@ -230,7 +235,10 @@ public class PaletteWidget extends LinearLayout {
             case "CardView" -> new IconCardView(context);
             case "TextInputLayout" -> new IconTextInputLayout(context);
             case "RelativeLayout" -> new IconRelativeLayout(context);
-            default -> new IconBase(context);
+            default -> {
+                Material3Widgets.Spec spec = Material3Widgets.byTitle(name);
+                yield spec != null ? new IconMaterial3Widget(context, spec) : new IconBase(context);
+            }
         };
         if (tag != null && !tag.isEmpty()) {
             iconBase.setTag(tag);
@@ -238,6 +246,22 @@ public class PaletteWidget extends LinearLayout {
 
         layoutContainer.addView(iconBase);
         return iconBase;
+    }
+
+    /** A tappable (non-draggable) entry in the widgets palette, e.g. icon library. */
+    public View addActionEntry(String title, View.OnClickListener listener) {
+        TextView entry = new TextView(getContext());
+        LayoutParams layoutParams = new LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        layoutParams.setMargins(dpToPx(4), dpToPx(6), dpToPx(4), dpToPx(6));
+        entry.setLayoutParams(layoutParams);
+        entry.setText(title);
+        entry.setTextSize(13);
+        entry.setTextColor(0xFFC8A96A);
+        entry.setPadding(dpToPx(8), dpToPx(10), dpToPx(8), dpToPx(10));
+        entry.setOnClickListener(listener);
+        widgetsContainer.addView(entry);
+        return entry;
     }
 
     public void setLayoutVisible(int visibility) {

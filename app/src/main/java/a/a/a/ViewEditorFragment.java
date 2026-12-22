@@ -289,6 +289,24 @@ public class ViewEditorFragment extends qA {
         viewEditor.extraWidget("", "DatePicker", "DatePicker");
         viewEditor.addWidget(PaletteWidget.b.k, "", "CalendarView", "CalendarView");
         widgetsCreatorManager.addWidgetsByTitle("Date & Time");
+
+        // SketchForge: Material 3 + Forge special widgets
+        for (String category : pro.sketchware.material3.Material3Widgets.categories(true)) {
+            viewEditor.paletteWidget.extraTitle("Material 3 \u00b7 " + category, 0);
+            for (pro.sketchware.material3.Material3Widgets.Spec spec
+                    : pro.sketchware.material3.Material3Widgets.byCategory(category, true)) {
+                viewEditor.extraWidgetLayout("", spec.title);
+            }
+        }
+        for (String category : pro.sketchware.material3.Material3Widgets.categories(false)) {
+            viewEditor.paletteWidget.extraTitle(
+                    category.equals("Forge Special") ? category : "Material 3 \u00b7 " + category, 1);
+            for (pro.sketchware.material3.Material3Widgets.Spec spec
+                    : pro.sketchware.material3.Material3Widgets.byCategory(category, false)) {
+                viewEditor.extraWidget("", spec.title, spec.title);
+            }
+        }
+        viewEditor.addMaterialIconsEntry();
         widgetsCreatorManager.addExtraClasses();
     }
 

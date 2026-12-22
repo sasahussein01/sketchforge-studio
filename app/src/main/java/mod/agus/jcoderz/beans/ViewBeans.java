@@ -37,6 +37,56 @@ public class ViewBeans {
     public static final int VIEW_TYPE_WIDGET_OTPVIEW = 46;
     public static final int VIEW_TYPE_WIDGET_CODEVIEW = 47;
     public static final int VIEW_TYPE_WIDGET_RECYCLERVIEW = 48;
+    // SketchForge: Material 3 + Forge special widgets (49-97)
+    public static final int VIEW_TYPE_M3_FILLED_BUTTON = 49;
+    public static final int VIEW_TYPE_M3_TONAL_BUTTON = 50;
+    public static final int VIEW_TYPE_M3_OUTLINED_BUTTON = 51;
+    public static final int VIEW_TYPE_M3_TEXT_BUTTON = 52;
+    public static final int VIEW_TYPE_M3_ELEVATED_BUTTON = 53;
+    public static final int VIEW_TYPE_M3_FAB = 54;
+    public static final int VIEW_TYPE_M3_EXTENDED_FAB = 55;
+    public static final int VIEW_TYPE_M3_ICON_BUTTON = 56;
+    public static final int VIEW_TYPE_M3_ASSIST_CHIP = 57;
+    public static final int VIEW_TYPE_M3_FILTER_CHIP = 58;
+    public static final int VIEW_TYPE_M3_INPUT_CHIP = 59;
+    public static final int VIEW_TYPE_M3_SUGGESTION_CHIP = 60;
+    public static final int VIEW_TYPE_M3_SLIDER = 61;
+    public static final int VIEW_TYPE_M3_SWITCH = 62;
+    public static final int VIEW_TYPE_M3_CHECKBOX = 63;
+    public static final int VIEW_TYPE_M3_RADIO = 64;
+    public static final int VIEW_TYPE_M3_TEXTFIELD_OUTLINED = 65;
+    public static final int VIEW_TYPE_M3_TEXTFIELD_FILLED = 66;
+    public static final int VIEW_TYPE_M3_ELEVATED_CARD = 67;
+    public static final int VIEW_TYPE_M3_FILLED_CARD = 68;
+    public static final int VIEW_TYPE_M3_OUTLINED_CARD = 69;
+    public static final int VIEW_TYPE_M3_DIALOG = 70;
+    public static final int VIEW_TYPE_M3_BOTTOM_SHEET = 71;
+    public static final int VIEW_TYPE_M3_NAV_BAR = 72;
+    public static final int VIEW_TYPE_M3_NAV_RAIL = 73;
+    public static final int VIEW_TYPE_M3_NAV_DRAWER = 74;
+    public static final int VIEW_TYPE_M3_TABS = 75;
+    public static final int VIEW_TYPE_M3_LINEAR_PROGRESS = 76;
+    public static final int VIEW_TYPE_M3_CIRCULAR_PROGRESS = 77;
+    public static final int VIEW_TYPE_M3_SNACKBAR = 78;
+    public static final int VIEW_TYPE_M3_SEARCH_BAR = 79;
+    public static final int VIEW_TYPE_M3_SEGMENTED = 80;
+    public static final int VIEW_TYPE_M3_BADGE = 81;
+    public static final int VIEW_TYPE_M3_DIVIDER = 82;
+    public static final int VIEW_TYPE_M3_LIST_ITEM = 83;
+    public static final int VIEW_TYPE_M3_TOP_APP_BAR = 84;
+    public static final int VIEW_TYPE_M3_DATE_PICKER = 85;
+    public static final int VIEW_TYPE_M3_TIME_PICKER = 86;
+    public static final int VIEW_TYPE_FORGE_GLASS_CARD = 87;
+    public static final int VIEW_TYPE_FORGE_GRADIENT_BUTTON = 88;
+    public static final int VIEW_TYPE_FORGE_CIRCULAR_PERCENT = 89;
+    public static final int VIEW_TYPE_FORGE_COUNTER = 90;
+    public static final int VIEW_TYPE_FORGE_BAR_CHART = 91;
+    public static final int VIEW_TYPE_FORGE_LINE_CHART = 92;
+    public static final int VIEW_TYPE_FORGE_AUDIO_PLAYER = 93;
+    public static final int VIEW_TYPE_FORGE_VIDEO_PLAYER = 94;
+    public static final int VIEW_TYPE_FORGE_QR_CODE = 95;
+    public static final int VIEW_TYPE_FORGE_MAP = 96;
+    public static final int VIEW_TYPE_FORGE_CAMERA = 97;
 
     /**
      * Map that stores both a view's type and type name.
@@ -72,6 +122,55 @@ public class ViewBeans {
             .put(VIEW_TYPE_WIDGET_OTPVIEW, "OTPView")
             .put(VIEW_TYPE_WIDGET_CODEVIEW, "CodeView")
             .put(VIEW_TYPE_WIDGET_RECYCLERVIEW, "RecyclerView")
+            .put(VIEW_TYPE_M3_FILLED_BUTTON, "M3FilledButton")
+            .put(VIEW_TYPE_M3_TONAL_BUTTON, "M3TonalButton")
+            .put(VIEW_TYPE_M3_OUTLINED_BUTTON, "M3OutlinedButton")
+            .put(VIEW_TYPE_M3_TEXT_BUTTON, "M3TextButton")
+            .put(VIEW_TYPE_M3_ELEVATED_BUTTON, "M3ElevatedButton")
+            .put(VIEW_TYPE_M3_FAB, "M3Fab")
+            .put(VIEW_TYPE_M3_EXTENDED_FAB, "M3ExtendedFab")
+            .put(VIEW_TYPE_M3_ICON_BUTTON, "M3IconButton")
+            .put(VIEW_TYPE_M3_ASSIST_CHIP, "M3AssistChip")
+            .put(VIEW_TYPE_M3_FILTER_CHIP, "M3FilterChip")
+            .put(VIEW_TYPE_M3_INPUT_CHIP, "M3InputChip")
+            .put(VIEW_TYPE_M3_SUGGESTION_CHIP, "M3SuggestionChip")
+            .put(VIEW_TYPE_M3_SLIDER, "M3Slider")
+            .put(VIEW_TYPE_M3_SWITCH, "MaterialSwitch")
+            .put(VIEW_TYPE_M3_CHECKBOX, "MaterialCheckBox")
+            .put(VIEW_TYPE_M3_RADIO, "MaterialRadioButton")
+            .put(VIEW_TYPE_M3_TEXTFIELD_OUTLINED, "M3TextFieldOutlined")
+            .put(VIEW_TYPE_M3_TEXTFIELD_FILLED, "M3TextFieldFilled")
+            .put(VIEW_TYPE_M3_ELEVATED_CARD, "M3ElevatedCard")
+            .put(VIEW_TYPE_M3_FILLED_CARD, "M3FilledCard")
+            .put(VIEW_TYPE_M3_OUTLINED_CARD, "M3OutlinedCard")
+            .put(VIEW_TYPE_M3_DIALOG, "M3Dialog")
+            .put(VIEW_TYPE_M3_BOTTOM_SHEET, "M3BottomSheet")
+            .put(VIEW_TYPE_M3_NAV_BAR, "M3NavigationBar")
+            .put(VIEW_TYPE_M3_NAV_RAIL, "M3NavigationRail")
+            .put(VIEW_TYPE_M3_NAV_DRAWER, "M3NavigationDrawer")
+            .put(VIEW_TYPE_M3_TABS, "M3Tabs")
+            .put(VIEW_TYPE_M3_LINEAR_PROGRESS, "M3LinearProgress")
+            .put(VIEW_TYPE_M3_CIRCULAR_PROGRESS, "M3CircularProgress")
+            .put(VIEW_TYPE_M3_SNACKBAR, "M3Snackbar")
+            .put(VIEW_TYPE_M3_SEARCH_BAR, "M3SearchBar")
+            .put(VIEW_TYPE_M3_SEGMENTED, "M3SegmentedButton")
+            .put(VIEW_TYPE_M3_BADGE, "M3Badge")
+            .put(VIEW_TYPE_M3_DIVIDER, "M3Divider")
+            .put(VIEW_TYPE_M3_LIST_ITEM, "M3ListItem")
+            .put(VIEW_TYPE_M3_TOP_APP_BAR, "M3TopAppBar")
+            .put(VIEW_TYPE_M3_DATE_PICKER, "M3DatePicker")
+            .put(VIEW_TYPE_M3_TIME_PICKER, "M3TimePicker")
+            .put(VIEW_TYPE_FORGE_GLASS_CARD, "ForgeGlassCard")
+            .put(VIEW_TYPE_FORGE_GRADIENT_BUTTON, "ForgeGradientButton")
+            .put(VIEW_TYPE_FORGE_CIRCULAR_PERCENT, "ForgeCircularPercent")
+            .put(VIEW_TYPE_FORGE_COUNTER, "ForgeCounter")
+            .put(VIEW_TYPE_FORGE_BAR_CHART, "ForgeBarChart")
+            .put(VIEW_TYPE_FORGE_LINE_CHART, "ForgeLineChart")
+            .put(VIEW_TYPE_FORGE_AUDIO_PLAYER, "ForgeAudioPlayer")
+            .put(VIEW_TYPE_FORGE_VIDEO_PLAYER, "ForgeVideoPlayer")
+            .put(VIEW_TYPE_FORGE_QR_CODE, "ForgeQrCode")
+            .put(VIEW_TYPE_FORGE_MAP, "ForgeMapPlaceholder")
+            .put(VIEW_TYPE_FORGE_CAMERA, "ForgeCameraPreview")
             .build();
 
     public static String buildClassInfo(int id) {
@@ -116,6 +215,55 @@ public class ViewBeans {
             case VIEW_TYPE_WIDGET_YOUTUBEPLAYERVIEW -> R.drawable.ic_mtrl_youtube;
             case VIEW_TYPE_WIDGET_OTPVIEW -> R.drawable.ic_mtrl_password;
             case VIEW_TYPE_WIDGET_CODEVIEW -> R.drawable.ic_mtrl_terminal;
+            case VIEW_TYPE_M3_FILLED_BUTTON -> R.drawable.ic_mtrl_button_click;
+            case VIEW_TYPE_M3_TONAL_BUTTON -> R.drawable.ic_mtrl_button_click;
+            case VIEW_TYPE_M3_OUTLINED_BUTTON -> R.drawable.ic_mtrl_button_click;
+            case VIEW_TYPE_M3_TEXT_BUTTON -> R.drawable.ic_mtrl_button_click;
+            case VIEW_TYPE_M3_ELEVATED_BUTTON -> R.drawable.ic_mtrl_button_click;
+            case VIEW_TYPE_M3_FAB -> R.drawable.ic_mtrl_fab;
+            case VIEW_TYPE_M3_EXTENDED_FAB -> R.drawable.ic_mtrl_fab;
+            case VIEW_TYPE_M3_ICON_BUTTON -> R.drawable.ic_mtrl_search;
+            case VIEW_TYPE_M3_ASSIST_CHIP -> R.drawable.ic_mtrl_label;
+            case VIEW_TYPE_M3_FILTER_CHIP -> R.drawable.ic_mtrl_filter;
+            case VIEW_TYPE_M3_INPUT_CHIP -> R.drawable.ic_mtrl_label;
+            case VIEW_TYPE_M3_SUGGESTION_CHIP -> R.drawable.ic_mtrl_bulb;
+            case VIEW_TYPE_M3_SLIDER -> R.drawable.ic_mtrl_seekbar;
+            case VIEW_TYPE_M3_SWITCH -> R.drawable.ic_mtrl_toggle;
+            case VIEW_TYPE_M3_CHECKBOX -> R.drawable.ic_mtrl_checkbox;
+            case VIEW_TYPE_M3_RADIO -> R.drawable.ic_mtrl_radio_btn;
+            case VIEW_TYPE_M3_TEXTFIELD_OUTLINED -> R.drawable.ic_mtrl_edittext;
+            case VIEW_TYPE_M3_TEXTFIELD_FILLED -> R.drawable.ic_mtrl_edittext;
+            case VIEW_TYPE_M3_ELEVATED_CARD -> R.drawable.ic_mtrl_box;
+            case VIEW_TYPE_M3_FILLED_CARD -> R.drawable.ic_mtrl_box;
+            case VIEW_TYPE_M3_OUTLINED_CARD -> R.drawable.ic_mtrl_box;
+            case VIEW_TYPE_M3_DIALOG -> R.drawable.ic_mtrl_dialog;
+            case VIEW_TYPE_M3_BOTTOM_SHEET -> R.drawable.ic_mtrl_swipe_up;
+            case VIEW_TYPE_M3_NAV_BAR -> R.drawable.ic_mtrl_interface;
+            case VIEW_TYPE_M3_NAV_RAIL -> R.drawable.ic_mtrl_sidebar;
+            case VIEW_TYPE_M3_NAV_DRAWER -> R.drawable.ic_mtrl_sidebar;
+            case VIEW_TYPE_M3_TABS -> R.drawable.ic_mtrl_interface;
+            case VIEW_TYPE_M3_LINEAR_PROGRESS -> R.drawable.ic_mtrl_progress_bar;
+            case VIEW_TYPE_M3_CIRCULAR_PROGRESS -> R.drawable.ic_mtrl_progress;
+            case VIEW_TYPE_M3_SNACKBAR -> R.drawable.ic_mtrl_chat;
+            case VIEW_TYPE_M3_SEARCH_BAR -> R.drawable.ic_mtrl_search;
+            case VIEW_TYPE_M3_SEGMENTED -> R.drawable.ic_mtrl_interface;
+            case VIEW_TYPE_M3_BADGE -> R.drawable.ic_mtrl_badge;
+            case VIEW_TYPE_M3_DIVIDER -> R.drawable.ic_mtrl_height;
+            case VIEW_TYPE_M3_LIST_ITEM -> R.drawable.ic_mtrl_list;
+            case VIEW_TYPE_M3_TOP_APP_BAR -> R.drawable.ic_mtrl_interface;
+            case VIEW_TYPE_M3_DATE_PICKER -> R.drawable.ic_mtrl_calendar;
+            case VIEW_TYPE_M3_TIME_PICKER -> R.drawable.ic_mtrl_time;
+            case VIEW_TYPE_FORGE_GLASS_CARD -> R.drawable.ic_mtrl_opacity_non;
+            case VIEW_TYPE_FORGE_GRADIENT_BUTTON -> R.drawable.ic_mtrl_palette;
+            case VIEW_TYPE_FORGE_CIRCULAR_PERCENT -> R.drawable.ic_mtrl_progress;
+            case VIEW_TYPE_FORGE_COUNTER -> R.drawable.ic_mtrl_numbers;
+            case VIEW_TYPE_FORGE_BAR_CHART -> R.drawable.ic_mtrl_sprint;
+            case VIEW_TYPE_FORGE_LINE_CHART -> R.drawable.ic_mtrl_sprint;
+            case VIEW_TYPE_FORGE_AUDIO_PLAYER -> R.drawable.ic_mtrl_music;
+            case VIEW_TYPE_FORGE_VIDEO_PLAYER -> R.drawable.ic_mtrl_video;
+            case VIEW_TYPE_FORGE_QR_CODE -> R.drawable.ic_mtrl_grid;
+            case VIEW_TYPE_FORGE_MAP -> R.drawable.ic_mtrl_map;
+            case VIEW_TYPE_FORGE_CAMERA -> R.drawable.ic_mtrl_camera;
             default -> id;
         };
     }
