@@ -268,7 +268,10 @@ if sc_id:
     check("imported project builds (APK or success log)", built)
 
     # Export back to Android Studio
-    sh("adb", "shell", "am", "start", "-n",
+    for _ in range(3):
+        sh("adb", "shell", "input", "keyevent", "4")
+        time.sleep(1)
+    sh("adb", "shell", "am", "start", "-f", "0x14000000", "-n",
        "pro.sketchware/pro.sketchware.convert.ConvertActivity",
        "--es", "autotest_export", sc_id)
     exported = ""
