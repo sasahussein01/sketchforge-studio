@@ -1,0 +1,78 @@
+name: Screenshot Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Build debug APK
+        run: |
+          sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g/' gradle.properties || true
+          ./gradlew assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/sketchforge.apk"
+          ls -lh "$GITHUB_WORKSPACE/sketchforge.apk"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run emulator and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p shots
+            adb shell wm size 1080x2400
+            adb install -r sketchforge.apk
+            adb shell pm grant pro.sketchware android.permission.POST_NOTIFICATIONS || true
+            adb shell am start -n pro.sketchware/pro.sketchware.activities.main.activities.MainActivity
+            sleep 12
+            adb exec-out screencap -p > shots/01-home.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml shots/01-home.xml || true
+            adb shell dumpsys activity activities | grep -i -A2 -B2 sketchware > shots/activity-home.txt || true
+            python3 ci_tap.py "Forge" || python3 ci_tap.py "Hub" || true
+            sleep 4
+            adb exec-out screencap -p > shots/02-forge-hub.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml shots/02-forge-hub.xml || true
+            adb shell input keyevent 4
+            sleep 2
+            python3 ci_tap.py "Settings" || python3 ci_tap.py "الإعدادات" || true
+            sleep 3
+            adb exec-out screencap -p > shots/03-settings.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml shots/03-settings.xml || true
+            adb shell input keyevent 4
+            sleep 2
+            adb exec-out screencap -p > shots/04-back-home.png
+            adb shell pidof pro.sketchware > shots/pid.txt || echo "NOT RUNNING" > shots/pid.txt
+            adb logcat -d > shots/logcat.txt || true
+            grep -i -E "FATAL EXCEPTION|AndroidRuntime" shots/logcat.txt > shots/crashes.txt || echo "no crashes found" > shots/crashes.txt
+            ls -lh shots/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketchforge-screenshots
+          path: shots/
+          if-no-files-found: warn
