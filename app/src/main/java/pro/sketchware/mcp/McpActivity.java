@@ -86,7 +86,7 @@ public class McpActivity extends AppCompatActivity {
         ForgeMcpServer server = ForgeMcpServer.get(this);
         boolean running = server.isRunning();
         status.setText(running ? "يعمل الآن — الشبكة المحلية" : "متوقف");
-        statusDot.setBackground(ForgeUi.rounded(running ? 0xFF3FA46A : 0xFF9A958A, 5));
+        statusDot.setBackground(ForgeUi.rounded(running ? 0xFF3FA46A : 0xFF9A958A, 5, this));
         code.setText(running
                 ? "العنوان المحلي: " + localUrl()
                         + "\nالتوكن: " + server.token()
@@ -124,7 +124,7 @@ public class McpActivity extends AppCompatActivity {
         TextView badge = ForgeUi.text(this, parent, String.valueOf(number), 13, true, false);
         badge.setTextColor(0xFF2B2118);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(ForgeUi.rounded(ForgeUi.GOLD, 14));
+        badge.setBackground(ForgeUi.rounded(ForgeUi.GOLD, 14, this));
         badge.setLayoutParams(lp(dp(28), dp(28)));
         row.addView(badge);
         LinearLayout col = new LinearLayout(this);
@@ -206,7 +206,7 @@ public class McpActivity extends AppCompatActivity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout badge = new LinearLayout(this);
         badge.setGravity(Gravity.CENTER);
-        badge.setBackground(ForgeUi.rounded(ForgeUi.surfaceContainer(root), 27));
+        badge.setBackground(ForgeUi.rounded(ForgeUi.surfaceContainer(root), 27, this));
         badge.setLayoutParams(lp(dp(54), dp(54)));
         ImageView headerIcon = new ImageView(this);
         headerIcon.setImageResource(R.drawable.ic_mtrl_link);
@@ -305,7 +305,7 @@ public class McpActivity extends AppCompatActivity {
         publicUrlInput.setTextSize(14);
         publicUrlInput.setTextColor(ForgeUi.onSurface(root));
         publicUrlInput.setHintTextColor(ForgeUi.onSurfaceVariant(root));
-        publicUrlInput.setBackground(ForgeUi.rounded(ForgeUi.surfaceContainer(root), 16));
+        publicUrlInput.setBackground(ForgeUi.rounded(ForgeUi.surfaceContainer(root), 16, this));
         publicUrlInput.setPadding(dp(16), dp(14), dp(16), dp(14));
         publicUrlInput.setLayoutParams(lpMargins(ViewGroup.LayoutParams.MATCH_PARENT, dp(54), 0, 8, 0, 4));
         publicUrlInput.addTextChangedListener(new android.text.TextWatcher() {
