@@ -128,19 +128,20 @@ for label in ["Create", "CREATE", "Save", "Done", "OK"]:
 time.sleep(5)
 shot("11-after-create")
 
-# If a project list shows ForgeTest, open it
-if tap_text("ForgeTest"):
-    time.sleep(5)
-    shot("12-design-editor")
-    # Logic tab / event area attempts
-    for label in ["Logic", "Events", "Component"]:
+shot("12-design-editor")
+if tap_text("Event", exact=True):
+    time.sleep(3)
+    shot("13-event-tab")
+    # open first event (usually onCreate) to reach logic blocks
+    for label in ["onCreate", "onStart", "onResume"]:
         if tap_text(label):
-            time.sleep(3)
-            shot(f"13-{label.lower()}")
-            back()
-            time.sleep(1)
+            time.sleep(5)
+            shot("14-logic-blocks")
             break
-    shot("14-editor-again")
+    shot("15-logic-again")
+if tap_text("Component", exact=True):
+    time.sleep(3)
+    shot("16-component-tab")
 
 pid = sh("adb", "shell", "pidof", "pro.sketchware").stdout.strip()
 open("shots/pid.txt", "w").write(pid or "NOT RUNNING")
