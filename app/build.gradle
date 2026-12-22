@@ -97,7 +97,7 @@ configurations.all {
     resolutionStrategy {
         // forceCore: keep AGP 8.5.2 compatibility for offline build
         exclude group: 'androidx.collection', module: 'collection-ktx'
-        force 'androidx.core:core:1.13.1', 'androidx.core:core-ktx:1.13.1', 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21', 'androidx.activity:activity-ktx:1.9.3', 'androidx.activity:activity:1.9.3'
+        'org.jetbrains.kotlin:kotlin-stdlib:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21'
     }
 }
 
@@ -106,7 +106,7 @@ dependencies {
 
     implementation "androidx.appcompat:appcompat:1.7.1"
     implementation "androidx.core:core-splashscreen:1.0.1"
-    implementation "androidx.activity:activity:1.9.3"
+    implementation "androidx.activity:activity:1.11.0"
     implementation "androidx.recyclerview:recyclerview:1.4.0"
     implementation "androidx.cardview:cardview:1.0.0"
     implementation "androidx.viewpager:viewpager:1.1.0"
