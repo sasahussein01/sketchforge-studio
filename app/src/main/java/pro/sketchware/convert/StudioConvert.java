@@ -284,7 +284,7 @@ public final class StudioConvert {
                     write(new File(dataDir, "java/" + src.getName()), code);
                 }
             }
-            data.i();
+            data.j(); // save view + logic files
             r.line("بلوكات منطق: " + totalBlocks + " (Add Source + أذونات)");
 
             // Resources: values, images, icon
