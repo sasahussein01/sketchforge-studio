@@ -35,6 +35,36 @@
                 </FrameLayout>
 
                 <LinearLayout
+                    android:id="@+id/templates_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:text="قوالب جاهزة — مشروع حقيقي بضغطة"
+                        android:textAppearance="?attr/textAppearanceTitleMediumEmphasized" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="10dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/templates_row"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical">

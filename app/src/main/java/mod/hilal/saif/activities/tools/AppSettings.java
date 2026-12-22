@@ -92,6 +92,44 @@ public class AppSettings extends BaseAppCompatActivity {
     private void setupPreferences(ViewGroup content) {
         var preferences = new ArrayList<LibraryCategoryView>();
 
+        // SketchForge features pinned at the very top of Settings
+        // (Forge Hub page was removed; everything lives here now).
+        LibraryCategoryView forgeCategory = new LibraryCategoryView(this);
+        forgeCategory.setTitle("SketchForge — مميزات وأدوات");
+        preferences.add(forgeCategory);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_link,
+                "MCP — تحكم الوكيل (تلقائي)",
+                "ضغطة واحدة: رابط عام وتوكن جاهزان للوكيل، من غير أوامر ولا IP",
+                new ActivityLauncher(new Intent(getApplicationContext(),
+                        pro.sketchware.mcp.McpActivity.class))), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_terminal,
+                "Terminal",
+                "طرفية لينكس داخل مساحة المشروع",
+                new ActivityLauncher(new Intent(getApplicationContext(),
+                        pro.sketchware.terminal.ForgeTerminalActivity.class))), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_palette,
+                "مكتبة أيقونات Material",
+                "٢١٩١ أيقونة × ٥ أنماط مع بحث واختيار لون",
+                new ActivityLauncher(new Intent(getApplicationContext(),
+                        pro.sketchware.material3.icons.MaterialIconLibraryActivity.class))), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_swap_vertical,
+                "تحويل المشاريع",
+                "Sketchware ↔ Android Studio رايح جاي",
+                new ActivityLauncher(new Intent(getApplicationContext(),
+                        pro.sketchware.convert.ConvertActivity.class))), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_save,
+                "نسخ احتياطي ZIP",
+                "كل المشاريع في ملف واحد",
+                v -> backupAllProjects()), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_restore,
+                "استعادة نسخة احتياطية",
+                "اختر ملف ZIP لاستعادة مشاريعك",
+                v -> pickRestoreFile()), true);
+        forgeCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_database_added,
+                "إحصائيات المشاريع",
+                "عدد المشاريع وحجمها الكلي",
+                v -> showProjectStats()), false);
+
         LibraryCategoryView managersCategory = new LibraryCategoryView(this);
         managersCategory.setTitle("Managers");
         preferences.add(managersCategory);
@@ -114,6 +152,148 @@ public class AppSettings extends BaseAppCompatActivity {
         generalCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_settings, Helper.getResString(R.string.main_drawer_title_system_settings), "Auto-save and vibrations", new ActivityLauncher(new Intent(getApplicationContext(), SystemSettingActivity.class))), false);
 
         preferences.forEach(content::addView);
+    }
+
+    // ---- SketchForge backup / restore / stats (moved from Forge Hub) ----
+
+    private static final int REQUEST_FORGE_RESTORE = 7101;
+
+    private File forgeProjectsDir() {
+        return new File(Environment.getExternalStorageDirectory(), ".sketchware/projects");
+    }
+
+    private long forgeSizeOf(File f) {
+        if (f.isFile()) return f.length();
+        long sum = 0;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) sum += forgeSizeOf(k);
+        return sum;
+    }
+
+    private void showProjectStats() {
+        File[] files = forgeProjectsDir().listFiles();
+        int count = 0;
+        long bytes = 0;
+        if (files != null) {
+            for (File f : files) {
+                if (f.isDirectory()) {
+                    count++;
+                    bytes += forgeSizeOf(f);
+                }
+            }
+        }
+        String size = bytes < 1048576
+                ? String.format(java.util.Locale.US, "%.0f KB", bytes / 1024.0)
+                : String.format(java.util.Locale.US, "%.1f MB", bytes / 1048576.0);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("إحصائيات المشاريع")
+                .setMessage("عدد المشاريع: " + count
+                        + "\nالحجم الكلي: " + size
+                        + "\nعناصر Material 3: 49+"
+                        + "\nأيقونات Material: ٢١٩١ × ٥ أنماط"
+                        + "\nقوالب حقيقية في صفحة المشاريع: 12")
+                .setPositiveButton("تمام", null)
+                .show();
+    }
+
+    private void backupAllProjects() {
+        Toast.makeText(this, "جارٍ النسخ الاحتياطي…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                File outDir = new File(Environment.getExternalStorageDirectory(),
+                        "SketchForgeBackups");
+                if (!outDir.exists()) outDir.mkdirs();
+                String name = "backup-" + new java.text.SimpleDateFormat(
+                        "yyyyMMdd-HHmmss", java.util.Locale.US)
+                        .format(new java.util.Date()) + ".zip";
+                File out = new File(outDir, name);
+                File[] projects = forgeProjectsDir().listFiles();
+                try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(
+                        new java.io.FileOutputStream(out))) {
+                    if (projects != null) {
+                        for (File p : projects) forgeZipInto(zos, p, p.getName());
+                    }
+                }
+                runOnUiThread(() -> Toast.makeText(this,
+                        "تم النسخ الاحتياطي في SketchForgeBackups",
+                        Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this,
+                        "فشل النسخ الاحتياطي: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private void forgeZipInto(java.util.zip.ZipOutputStream zos, File file, String path)
+            throws Exception {
+        if (file.isDirectory()) {
+            File[] kids = file.listFiles();
+            if (kids != null) {
+                for (File k : kids) forgeZipInto(zos, k, path + "/" + k.getName());
+            }
+            return;
+        }
+        zos.putNextEntry(new java.util.zip.ZipEntry(path));
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) zos.write(buf, 0, n);
+        }
+        zos.closeEntry();
+    }
+
+    private void pickRestoreFile() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        try {
+            startActivityForResult(intent, REQUEST_FORGE_RESTORE);
+        } catch (Exception e) {
+            Toast.makeText(this, "لا يوجد تطبيق لاختيار الملفات", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_FORGE_RESTORE || resultCode != RESULT_OK
+                || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        Toast.makeText(this, "جارٍ استعادة النسخة الاحتياطية…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                File destRoot = forgeProjectsDir().getCanonicalFile();
+                destRoot.mkdirs();
+                int restored = 0;
+                try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(
+                        getContentResolver().openInputStream(uri))) {
+                    java.util.zip.ZipEntry entry;
+                    byte[] buf = new byte[8192];
+                    while ((entry = zis.getNextEntry()) != null) {
+                        File out = new File(destRoot, entry.getName()).getCanonicalFile();
+                        if (!out.getPath().startsWith(destRoot.getPath())) continue;
+                        if (entry.isDirectory()) {
+                            out.mkdirs();
+                            continue;
+                        }
+                        if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                        try (java.io.FileOutputStream fos =
+                                     new java.io.FileOutputStream(out)) {
+                            int n;
+                            while ((n = zis.read(buf)) > 0) fos.write(buf, 0, n);
+                        }
+                        restored++;
+                    }
+                }
+                int count = restored;
+                runOnUiThread(() -> Toast.makeText(this,
+                        "تمت الاستعادة: " + count + " ملف", Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this,
+                        "فشلت الاستعادة: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 
     private View.OnClickListener openSettingsActivity(String fragmentTag) {

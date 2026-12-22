@@ -284,11 +284,6 @@
             android:theme="@style/Theme.SketchwarePro.ProjectPreview" />
 
         <activity android:name="pro.sketchware.activities.settings.SettingsActivity" />
-        <activity
-            android:name="pro.sketchware.activities.main.activities.ForgeHubActivity"
-            android:exported="false"
-            android:label="SketchForge Studio" />
-
         <activity android:name="pro.sketchware.activities.resourceseditor.ResourcesEditorActivity" />
 
         <activity android:name="pro.sketchware.convert.ConvertActivity" android:exported="true" />

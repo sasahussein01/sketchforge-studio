@@ -77,103 +77,136 @@ tap_text("ALLOW", exact=True)
 time.sleep(2)
 shot("03-home-projects")
 
-# Forge Hub tab + MCP + icon library
-if tap_text("Forge", exact=True):
-    time.sleep(4)
-    shot("04-forge-hub")
-    sh("adb", "shell", "cmd", "uimode", "night", "yes")
+# Home: real templates row on the projects page
+time.sleep(2)
+shot("04-home-templates")
+# Create a real template project (calculator) and build it
+template_built = False
+if tap_text("آلة حاسبة"):
+    time.sleep(2)
+    shot("04a-template-preview")
+    if tap_text("إنشاء المشروع"):
+        time.sleep(6)
+        shot("04b-template-editor")
+        tapped = tap_text("Run", exact=True)
+        if not tapped:
+            sh("adb", "shell", "input", "tap", "930", "180")
+        for i in range(60):
+            time.sleep(5)
+            ui_now = " ".join(n.get("text", "") for n in nodes())
+            if "install unknown apps" in ui_now or "Do you want to install" in ui_now:
+                print("template build finished, install prompt", flush=True)
+                template_built = True
+                tap_text("CANCEL", exact=True)
+                break
+            apk = sh("adb", "shell", "find", "/sdcard/.sketchware", "-name", "*.apk").stdout
+            if ".apk" in apk:
+                print("template apk found", flush=True)
+                template_built = True
+                break
+            if i % 6 == 0:
+                shot(f"04c-template-building-{i}")
+        tap_text("CANCEL", exact=True)
+        time.sleep(2)
+        shot("04d-template-after-run")
+        for _ in range(3):
+            sh("adb", "shell", "input", "keyevent", "4")
+            time.sleep(1)
+open("shots/template-test.txt", "w").write(
+    "template project built: " + str(template_built))
+
+# Settings: Forge features pinned at the top (no Forge Hub tab anymore)
+tap_xy(125, 175)
+time.sleep(2)
+shot("04e-drawer")
+if tap_text("Settings"):
     time.sleep(3)
-    shot("04-forge-hub-dark")
-    sh("adb", "shell", "cmd", "uimode", "night", "no")
-    time.sleep(3)
-    for _ in range(4):
-        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
-        time.sleep(1)
-    shot("04b-forge-tools")
+    shot("04f-settings-forge-top")
+    # MCP automatic one-tap tunnel + external connection test
     if tap_text("MCP"):
         time.sleep(3)
-        shot("04c-mcp")
-        if tap_text("تفعيل MCP"):
+        shot("04g-mcp-auto")
+        if tap_text("تفعيل الاتصال للوكيل"):
+            public_url = None
+            tok = None
+            for i in range(24):
+                time.sleep(5)
+                xml = ""
+                for node in nodes():
+                    xml += node.get("text", "") + "\n"
+                m_url = re.search(r"(https?://bore\.pub:\\d+|https://[a-z0-9-]+\\.loca\\.lt)", xml)
+                m_tok = re.search(r"([0-9a-f]{48})", xml)
+                if m_url and m_tok:
+                    public_url = m_url.group(1)
+                    tok = m_tok.group(1)
+                    break
+                if i % 4 == 0:
+                    shot(f"04h-mcp-connecting-{i}")
+            shot("04i-mcp-public-url")
+            out = []
+            if public_url and tok:
+                import json, urllib.request, urllib.error
+                out.append("public_url: " + public_url)
+                def pub_call(method, params, token):
+                    req = urllib.request.Request(public_url + "/",
+                        data=json.dumps({"jsonrpc": "2.0", "id": 1,
+                            "method": method, "params": params}).encode(),
+                        headers={"Authorization": "Bearer " + token,
+                                 "Content-Type": "application/json",
+                                 "User-Agent": "SketchForge-CI",
+                                 "bypass-tunnel-reminder": "true"})
+                    return urllib.request.urlopen(req, timeout=30).read().decode()
+                try:
+                    out.append("external initialize: " + pub_call("initialize", {}, tok)[:500])
+                    out.append("external tools/list ok: " +
+                               str("list_projects" in pub_call("tools/list", {}, tok)))
+                    out.append("external tools/call list_projects: " +
+                               pub_call("tools/call",
+                                   {"name": "list_projects", "arguments": {}}, tok)[:500])
+                    out.append("external app_info: " +
+                               pub_call("tools/call",
+                                   {"name": "app_info", "arguments": {}}, tok)[:300])
+                except Exception as e:
+                    out.append("external call error: " + repr(e))
+                try:
+                    pub_call("initialize", {}, "wrong-token")
+                    out.append("wrong-token: NOT REJECTED")
+                except urllib.error.HTTPError as e:
+                    out.append("wrong-token rejected HTTP " + str(e.code))
+                except Exception as e:
+                    out.append("wrong-token error: " + repr(e))
+            else:
+                out.append("public url/token not found in UI")
+            open("shots/tunnel-test.txt", "w").write("\n\n".join(out))
+            print("tunnel test done", flush=True)
+            tap_text("إيقاف الاتصال فورًا")
             time.sleep(2)
-            shot("04d-mcp-enabled")
-            # Real MCP protocol test through adb forward using token from UI
-            try:
-                import json, urllib.request
-                xml = open("shots/04d-mcp-enabled.xml", encoding="utf-8", errors="ignore").read()
-                m = re.search(r"([0-9a-f]{48})", xml)
-                sh("adb", "forward", "tcp:8765", "tcp:8765")
-                out = []
-                if m:
-                    tok = m.group(1)
-                    for method, params in [("initialize", {}), ("tools/list", {}),
-                            ("tools/call", {"name": "list_projects", "arguments": {}})]:
-                        req = urllib.request.Request("http://127.0.0.1:8765/",
-                            data=json.dumps({"jsonrpc": "2.0", "id": 1,
-                                "method": method, "params": params}).encode(),
-                            headers={"Authorization": "Bearer " + tok,
-                                     "Content-Type": "application/json"})
-                        out.append(method + ": " + urllib.request.urlopen(req, timeout=10).read().decode()[:2000])
-                    # Restricted terminal via MCP: create project, ls it, rm must be refused
-                    def mcp_call(name, arguments):
-                        req = urllib.request.Request("http://127.0.0.1:8765/",
-                            data=json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
-                                "params": {"name": name, "arguments": arguments}}).encode(),
-                            headers={"Authorization": "Bearer " + tok,
-                                     "Content-Type": "application/json"})
-                        return urllib.request.urlopen(req, timeout=20).read().decode()
-                    out.append("app_info: " + mcp_call("app_info", {})[:800])
-                    created = mcp_call("create_project", {"app_name": "McpTermTest"})
-                    out.append("create_project: " + created[:500])
-                    m_id = re.search(r"sc_id=(\d+)", created)
-                    if m_id:
-                        out.append("run_command ls: " + mcp_call("run_command",
-                            {"sc_id": m_id.group(1), "command": "pwd; ls -la; echo forge-ok"})[:1000])
-                        out.append("run_command rm (must refuse): " + mcp_call("run_command",
-                            {"sc_id": m_id.group(1), "command": "rm -rf ."})[:500])
-                    # wrong token must be rejected
-                    try:
-                        req = urllib.request.Request("http://127.0.0.1:8765/",
-                            data=b"{}", headers={"Authorization": "Bearer wrong"})
-                        urllib.request.urlopen(req, timeout=10)
-                        out.append("wrong-token: NOT REJECTED")
-                    except Exception as e:
-                        out.append("wrong-token rejected: " + str(e))
-                else:
-                    out.append("token not found in UI")
-                open("shots/mcp-test.txt", "w").write("\n\n".join(out))
-                print("mcp test done", flush=True)
-            except Exception as e:
-                open("shots/mcp-test.txt", "w").write("mcp test error: " + repr(e))
-        for _ in range(3):
-            sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
-            time.sleep(0.8)
-        shot("04h-mcp-tunnel")
+            shot("04j-mcp-stopped")
         back()
         time.sleep(1)
-    if tap_text("Material"):
-        time.sleep(4)
-        shot("04e-icon-library")
-        back()
-        time.sleep(1)
-    # Terminal screen: open, run a quick command, screenshot
-    for _ in range(6):
-        sh("adb", "shell", "input", "swipe", "540", "700", "540", "1800", "300")
-        time.sleep(0.7)
-    shot("04f-forge-hub-restyled")
-    found_terminal = False
-    for _ in range(8):
-        if tap_text("Terminal"):
-            found_terminal = True
-            break
-        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
-        time.sleep(0.8)
-    if found_terminal:
+    # Terminal from Settings
+    if tap_text("Terminal"):
         time.sleep(3)
         tap_text("ls -la", exact=True)
         time.sleep(3)
-        shot("04g-terminal")
+        shot("04k-terminal")
         back()
         time.sleep(1)
+    # Icon library from Settings (scroll a little if needed)
+    found_icons = tap_text("مكتبة أيقونات")
+    if not found_icons:
+        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "900", "300")
+        time.sleep(1)
+        found_icons = tap_text("مكتبة أيقونات")
+    if found_icons:
+        time.sleep(4)
+        shot("04l-icon-library")
+        back()
+        time.sleep(1)
+    shot("04m-settings-again")
+    back()
+    time.sleep(1)
+else:
     back()
 time.sleep(1)
 

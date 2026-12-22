@@ -273,9 +273,6 @@ public class MainActivity extends BasePermissionAppCompatActivity {
             if (id == R.id.item_projects) {
                 navigateToProjectsFragment();
                 return true;
-            } else if (id == R.id.item_forge_hub) {
-                startActivity(new Intent(this, ForgeHubActivity.class));
-                return false;
             } else if (id == R.id.item_sketchub) {
                 navigateToSketchubFragment();
                 return true;

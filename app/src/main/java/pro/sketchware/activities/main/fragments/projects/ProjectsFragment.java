@@ -165,6 +165,8 @@ public class ProjectsFragment extends DA {
             }
         });
 
+        setupTemplatesRow();
+
         binding.iconSort.setOnClickListener(v -> showProjectSortingDialog());
         binding.specialAction.getRoot().setOnClickListener(v -> restoreProject());
 
@@ -263,6 +265,75 @@ public class ProjectsFragment extends DA {
                     projectsList.set(index, updatedProject);
                     requireActivity().runOnUiThread(() -> projectsAdapter.notifyDataSetChanged());
                 }
+            }
+        });
+    }
+
+    /** Real runnable templates on the home (projects) page. */
+    private void setupTemplatesRow() {
+        android.widget.LinearLayout row = binding.templatesRow;
+        row.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        for (pro.sketchware.templates.ForgeTemplates.Template t
+                : pro.sketchware.templates.ForgeTemplates.all()) {
+            android.widget.LinearLayout card = new android.widget.LinearLayout(requireContext());
+            card.setOrientation(android.widget.LinearLayout.VERTICAL);
+            card.setBackground(pro.sketchware.ForgeUi.cardBg(card, requireContext()));
+            card.setPadding((int) (14 * density), (int) (14 * density),
+                    (int) (14 * density), (int) (14 * density));
+            android.widget.LinearLayout.LayoutParams cp =
+                    new android.widget.LinearLayout.LayoutParams(
+                            (int) (150 * density),
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            cp.setMarginEnd((int) (10 * density));
+            card.setLayoutParams(cp);
+            card.setMinimumHeight((int) (128 * density));
+            card.setClickable(true);
+            card.setFocusable(true);
+            card.setContentDescription(t.name);
+
+            android.widget.ImageView icon = new android.widget.ImageView(requireContext());
+            icon.setImageResource(t.icon);
+            icon.setColorFilter(pro.sketchware.ForgeUi.GOLD);
+            icon.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                    (int) (28 * density), (int) (28 * density)));
+            card.addView(icon);
+
+            android.widget.TextView name = pro.sketchware.ForgeUi.text(
+                    requireContext(), card, t.name, 15, true, false);
+            name.setPadding(0, (int) (10 * density), 0, 0);
+            card.addView(name);
+            card.addView(pro.sketchware.ForgeUi.text(
+                    requireContext(), card, t.description, 12, false, true));
+
+            card.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireActivity())
+                    .setTitle(t.name)
+                    .setMessage(t.description + "\n\nما بداخل القالب:\n" + t.contents
+                            + "\n\nسيُنشأ مشروع حقيقي كامل يفتح في المحرر ويُبنى بـ Run.")
+                    .setPositiveButton("إنشاء المشروع", (d, w) -> createTemplate(t))
+                    .setNegativeButton("إلغاء", null)
+                    .show());
+            pro.sketchware.ForgeUi.pressable(card);
+            row.addView(card);
+        }
+        pro.sketchware.ForgeUi.staggerChildren(row);
+    }
+
+    private void createTemplate(pro.sketchware.templates.ForgeTemplates.Template t) {
+        executorService.execute(() -> {
+            try {
+                String scId = pro.sketchware.templates.ForgeTemplates.create(t);
+                requireActivity().runOnUiThread(() -> {
+                    android.widget.Toast.makeText(requireContext(),
+                            "تم إنشاء مشروع حقيقي من قالب: " + t.name,
+                            android.widget.Toast.LENGTH_LONG).show();
+                    refreshProjectsList();
+                    toDesignActivity(scId);
+                });
+            } catch (Exception e) {
+                requireActivity().runOnUiThread(() -> android.widget.Toast.makeText(
+                        requireContext(), "فشل إنشاء القالب: " + e.getMessage(),
+                        android.widget.Toast.LENGTH_LONG).show());
             }
         });
     }

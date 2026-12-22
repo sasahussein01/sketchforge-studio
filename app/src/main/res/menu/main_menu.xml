@@ -10,9 +10,4 @@
         android:icon="@drawable/sketchub_letter_logo"
         android:title="Store" />
 
-    <item
-        android:id="@+id/item_forge_hub"
-        android:icon="@drawable/ic_mtrl_add_circle"
-        android:title="Forge" />
-
 </menu>
