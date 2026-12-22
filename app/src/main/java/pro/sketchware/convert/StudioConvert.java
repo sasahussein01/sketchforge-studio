@@ -613,6 +613,8 @@ public final class StudioConvert {
                         b.layout.backgroundColor = parseColor(
                                 colors.get(bg.substring(7)), 0);
                     }
+                    b.text.textColor = 0xFF111111;
+                    b.text.hintColor = 0xFF777777;
                     b.text.text = resolve(attr(p, "text"), strings);
                     b.text.hint = resolve(attr(p, "hint"), strings);
                     String size = attr(p, "textSize");
