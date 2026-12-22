@@ -243,13 +243,8 @@ def drag_to_canvas(title, drop_y):
     if not pos:
         return False
     x, y = pos
-    # Android draganddrop: long-press pick-up, drag, drop on the canvas.
-    moves = "; ".join(
-        f"input touchscreen motionevent MOVE {x + (650 - x) * s // 16} {y + (drop_y - y) * s // 16}; sleep 0.1"
-        for s in range(1, 17))
-    sh("adb", "shell",
-       f"input touchscreen motionevent DOWN {x} {y}; sleep 1.5; {moves}; "
-       f"sleep 0.5; input touchscreen motionevent UP 650 {drop_y}")
+    # Double-tap adds the widget to the screen center (SketchForge).
+    sh("adb", "shell", f"input tap {x} {y}; sleep 0.15; input tap {x} {y}")
     time.sleep(2)
     return True
 
