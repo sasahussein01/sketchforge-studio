@@ -51,8 +51,13 @@ def type_text(t):
 # Launch
 sh("adb", "shell", "wm", "size", "1080x2400")
 print(sh("adb", "install", "-r", "sketchforge.apk").stdout)
-sh("adb", "shell", "pm", "grant", "pro.sketchware",
-   "android.permission.POST_NOTIFICATIONS")
+for perm in ["POST_NOTIFICATIONS", "READ_EXTERNAL_STORAGE",
+             "WRITE_EXTERNAL_STORAGE", "READ_MEDIA_IMAGES",
+             "READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO"]:
+    sh("adb", "shell", "pm", "grant", "pro.sketchware",
+       f"android.permission.{perm}")
+sh("adb", "shell", "appops", "set", "--uid", "pro.sketchware",
+   "MANAGE_EXTERNAL_STORAGE", "allow")
 sh("adb", "shell", "am", "start", "-n",
    "pro.sketchware/pro.sketchware.activities.main.activities.MainActivity")
 time.sleep(16)
@@ -65,6 +70,10 @@ if tap_text("View changes"):
     time.sleep(4)
     shot("02-about-changelog")
     back()
+time.sleep(2)
+tap_text("OK", exact=True)
+time.sleep(1)
+tap_text("ALLOW", exact=True)
 time.sleep(2)
 shot("03-home-projects")
 
