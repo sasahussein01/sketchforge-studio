@@ -236,6 +236,8 @@ public final class ForgeMcpServer {
                 {"build_project", "Request a build: writes forge_build_request.json; build runs from the editor Run button. args: sc_id"},
                 {"terminal_info", "Describe the restricted MCP terminal: allowed programs, limits, workspace. args: none"},
                 {"run_command", "Run a restricted shell command inside the project data dir (allowlisted file/project commands only, 15s timeout, no network/root/package commands). args: sc_id, command"},
+                {"app_info", "SketchForge Studio info: version, project count, Material 3 elements, icon library, features. args: none"},
+                {"project_stats", "Project statistics: file count, total size bytes, last modified. args: sc_id"},
         };
         JSONArray arr = new JSONArray();
         for (String[] t : tools) {
@@ -393,6 +395,29 @@ public final class ForgeMcpServer {
                 addLog("run_command exit=" + r.exitCode);
                 return "[exit " + r.exitCode + "]\n" + r.output;
             }
+            case "app_info": {
+                JSONObject o = new JSONObject();
+                o.put("app", "SketchForge Studio");
+                o.put("base", "Sketchware Pro v7.0.0 (personal use)");
+                o.put("projects", lC.a().size());
+                o.put("material3_elements", 49);
+                o.put("material_icons", "2191 x 5 styles");
+                o.put("features", "Forge Hub, templates, favorites, backup/restore, "
+                        + "Material 3 palette, icon library, preview, Terminal, "
+                        + "MCP token control, Sketchware<->Android Studio conversion");
+                return o.toString(2);
+            }
+            case "project_stats": {
+                File dir = projectDataDir(a.getString("sc_id"));
+                long[] acc = new long[2];
+                accumulate(dir, acc);
+                JSONObject o = new JSONObject();
+                o.put("sc_id", a.getString("sc_id"));
+                o.put("files", acc[0]);
+                o.put("size_bytes", acc[1]);
+                o.put("last_modified", dir.lastModified());
+                return o.toString(2);
+            }
             default:
                 throw new Exception("unknown tool: " + name);
         }
@@ -404,6 +429,16 @@ public final class ForgeMcpServer {
         arr.put(new JSONObject(a.toString()));
         writeText(f, arr.toString(2));
         return "queued in " + file + " (total " + arr.length() + ")";
+    }
+
+    private void accumulate(File f, long[] acc) {
+        if (f.isFile()) {
+            acc[0]++;
+            acc[1] += f.length();
+            return;
+        }
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) accumulate(k, acc);
     }
 
     private void collect(File base, File dir, List<String> out) {

@@ -146,6 +146,8 @@ public class ForgeTerminalActivity extends AppCompatActivity {
         root.addView(row);
 
         setContentView(root);
+        ForgeUi.enterTransition(this);
+        ForgeUi.staggerChildren(root);
         append(ForgeShell.helpText() + "\n");
     }
 

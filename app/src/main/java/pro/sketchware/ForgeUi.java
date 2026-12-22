@@ -1,10 +1,15 @@
 package pro.sketchware;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.provider.Settings;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -97,6 +102,7 @@ public final class ForgeUi {
         lp.setMargins(0, dp(c, 5), 0, dp(c, 5));
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
+        pressable(b);
         return b;
     }
 
@@ -114,6 +120,7 @@ public final class ForgeUi {
         lp.setMargins(0, dp(c, 5), 0, dp(c, 5));
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
+        pressable(b);
         return b;
     }
 
@@ -147,5 +154,69 @@ public final class ForgeUi {
         TextView s = text(c, root, subtitle, 14, false, true);
         s.setPadding(0, dp(c, 4), 0, dp(c, 12));
         root.addView(s);
+    }
+
+    // ------------------------------------------------------------ motion
+
+    /** True when the user disabled animations system-wide. */
+    public static boolean reducedMotion(Context c) {
+        try {
+            float scale = Settings.Global.getFloat(c.getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            return scale == 0f;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Calm fade + rise entrance for one view. */
+    public static void animateIn(View v, long delayMs) {
+        if (v == null || reducedMotion(v.getContext())) return;
+        v.setAlpha(0f);
+        v.setTranslationY(dp(v.getContext(), 18));
+        v.animate().alpha(1f).translationY(0f)
+                .setDuration(380)
+                .setStartDelay(delayMs)
+                .setInterpolator(new DecelerateInterpolator(1.6f))
+                .start();
+    }
+
+    /** Staggered entrance for every direct child of a container. */
+    public static void staggerChildren(ViewGroup parent) {
+        if (parent == null || reducedMotion(parent.getContext())) return;
+        int count = Math.min(parent.getChildCount(), 28);
+        for (int i = 0; i < count; i++) {
+            animateIn(parent.getChildAt(i), i * 42L);
+        }
+    }
+
+    /** Gentle press scale that never consumes the click. */
+    public static void pressable(View v) {
+        if (v == null || reducedMotion(v.getContext())) return;
+        v.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    view.animate().scaleX(0.975f).scaleY(0.975f)
+                            .setDuration(110).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    view.animate().scaleX(1f).scaleY(1f)
+                            .setDuration(180)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
+    }
+
+    /** Soft page transition for Forge screens. */
+    public static void enterTransition(Activity activity) {
+        if (activity == null || reducedMotion(activity)) return;
+        activity.overridePendingTransition(
+                android.R.anim.fade_in, android.R.anim.fade_out);
     }
 }

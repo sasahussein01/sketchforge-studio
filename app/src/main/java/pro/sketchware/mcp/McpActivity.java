@@ -345,6 +345,8 @@ public class McpActivity extends AppCompatActivity {
         logCard.addView(ForgeUi.outlinedButton(this, "تحديث السجل", v -> refresh()));
 
         setContentView(scroll);
+        ForgeUi.enterTransition(this);
+        ForgeUi.staggerChildren(root);
         refresh();
     }
 

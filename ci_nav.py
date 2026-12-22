@@ -121,6 +121,7 @@ if tap_text("Forge", exact=True):
                             headers={"Authorization": "Bearer " + tok,
                                      "Content-Type": "application/json"})
                         return urllib.request.urlopen(req, timeout=20).read().decode()
+                    out.append("app_info: " + mcp_call("app_info", {})[:800])
                     created = mcp_call("create_project", {"app_name": "McpTermTest"})
                     out.append("create_project: " + created[:500])
                     m_id = re.search(r"sc_id=(\d+)", created)

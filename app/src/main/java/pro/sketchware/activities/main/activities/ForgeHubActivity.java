@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.net.Uri;
 import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import pro.sketchware.ForgeUi;
@@ -62,6 +64,8 @@ public class ForgeHubActivity extends AppCompatActivity {
     private ScrollView scroll;
     private View templatesSection;
     private String currentQuery = "";
+    private int filterMode = 0; // 0 all, 1 favorites, 2 name A-Z
+    private static final int REQUEST_RESTORE = 7101;
 
     private int dp(int v) {
         return ForgeUi.dp(this, v);
@@ -193,11 +197,15 @@ public class ForgeHubActivity extends AppCompatActivity {
         Set<String> favs = favorites();
         List<File> matches = new ArrayList<>();
         for (File p : projects) {
+            if (filterMode == 1 && !favs.contains(p.getName())) continue;
             if (currentQuery.isEmpty()
                     || p.getName().toLowerCase(Locale.ROOT)
                             .contains(currentQuery.toLowerCase(Locale.ROOT))) {
                 matches.add(p);
             }
+        }
+        if (filterMode == 2) {
+            matches.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
         }
         if (matches.isEmpty()) {
             LinearLayout empty = card(resultsBox);
@@ -207,6 +215,7 @@ public class ForgeHubActivity extends AppCompatActivity {
                     ForgeUi.surfaceContainer(resultsBox), ForgeUi.onSurfaceVariant(resultsBox)));
             TextView msg = text(resultsBox,
                     projects.isEmpty() ? "لا مشاريع بعد — ابدأ من قالب جاهز تحت"
+                            : filterMode == 1 ? "لا مفضلة بعد — اضغط نجمة أي مشروع"
                             : "لا توجد مشاريع مطابقة لبحثك",
                     14, false, true);
             msg.setGravity(Gravity.CENTER);
@@ -260,7 +269,91 @@ public class ForgeHubActivity extends AppCompatActivity {
         star.setContentDescription(favorite ? "إزالة من المفضلة" : "إضافة للمفضلة");
         star.setOnClickListener(v -> toggleFavorite(project.getName()));
         row.addView(star);
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> showProjectStats(project));
+        ForgeUi.pressable(row);
         return row;
+    }
+
+    private int countFiles(File f) {
+        if (f.isFile()) return 1;
+        int n = 0;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) n += countFiles(k);
+        return n;
+    }
+
+    private void showProjectStats(File project) {
+        long bytes = sizeOf(project);
+        String size = bytes < 1048576
+                ? String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+                : String.format(Locale.US, "%.1f MB", bytes / 1048576.0);
+        String when = new SimpleDateFormat("d MMM yyyy — HH:mm", new Locale("ar"))
+                .format(new Date(project.lastModified()));
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(project.getName())
+                .setMessage("الحجم: " + size
+                        + "\nعدد الملفات: " + countFiles(project)
+                        + "\nآخر تعديل: " + when
+                        + "\n\nافتح المشروع من صفحة المشاريع للتحرير والبناء.")
+                .setPositiveButton("تمام", null)
+                .show();
+    }
+
+    private void pickRestoreFile() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        try {
+            startActivityForResult(intent, REQUEST_RESTORE);
+        } catch (Exception e) {
+            Toast.makeText(this, "لا يوجد تطبيق لاختيار الملفات", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_RESTORE || resultCode != RESULT_OK
+                || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        Toast.makeText(this, "جارٍ استعادة النسخة الاحتياطية…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                File destRoot = projectsDir().getCanonicalFile();
+                destRoot.mkdirs();
+                int restored = 0;
+                try (ZipInputStream zis = new ZipInputStream(
+                        getContentResolver().openInputStream(uri))) {
+                    ZipEntry entry;
+                    byte[] buf = new byte[8192];
+                    while ((entry = zis.getNextEntry()) != null) {
+                        File out = new File(destRoot, entry.getName()).getCanonicalFile();
+                        if (!out.getPath().startsWith(destRoot.getPath())) continue;
+                        if (entry.isDirectory()) {
+                            out.mkdirs();
+                            continue;
+                        }
+                        if (out.getParentFile() != null) out.getParentFile().mkdirs();
+                        try (FileOutputStream fos = new FileOutputStream(out)) {
+                            int n;
+                            while ((n = zis.read(buf)) > 0) fos.write(buf, 0, n);
+                        }
+                        restored++;
+                    }
+                }
+                int count = restored;
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "تمت الاستعادة: " + count + " ملف",
+                            Toast.LENGTH_LONG).show();
+                    loadProjects();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this,
+                        "فشلت الاستعادة: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 
     private void backupAll(View button) {
@@ -368,6 +461,7 @@ public class ForgeHubActivity extends AppCompatActivity {
         row.setClickable(true);
         row.setFocusable(true);
         row.setOnClickListener(listener);
+        ForgeUi.pressable(row);
         row.addView(iconBadge(row, iconRes, 46, 22,
                 ForgeUi.surfaceContainer(row), ForgeUi.GOLD));
 
@@ -491,6 +585,45 @@ public class ForgeHubActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
         root.addView(input);
+        LinearLayout filterRow = new LinearLayout(this);
+        filterRow.setOrientation(LinearLayout.HORIZONTAL);
+        filterRow.setLayoutParams(lpMargins(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 0, 0, 0, 8));
+        String[] filterLabels = {"الكل", "المفضلة", "بالاسم أ–ي"};
+        TextView[] filterChips = new TextView[filterLabels.length];
+        for (int i = 0; i < filterLabels.length; i++) {
+            final int mode = i;
+            TextView chip = text(root, filterLabels[i], 13, true, false);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(16), dp(9), dp(16), dp(9));
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            LinearLayout.LayoutParams chipLp = lp(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            chipLp.setMarginEnd(dp(8));
+            chip.setLayoutParams(chipLp);
+            filterChips[i] = chip;
+            chip.setOnClickListener(v -> {
+                filterMode = mode;
+                for (int j = 0; j < filterChips.length; j++) {
+                    boolean active = j == filterMode;
+                    filterChips[j].setBackground(rounded(
+                            active ? ForgeUi.GOLD : ForgeUi.surfaceContainer(root), 20));
+                    filterChips[j].setTextColor(active ? 0xFF2B2118
+                            : ForgeUi.onSurfaceVariant(root));
+                }
+                renderResults();
+            });
+            ForgeUi.pressable(chip);
+            filterRow.addView(chip);
+        }
+        filterChips[0].setBackground(rounded(ForgeUi.GOLD, 20));
+        filterChips[0].setTextColor(0xFF2B2118);
+        for (int i = 1; i < filterChips.length; i++) {
+            filterChips[i].setBackground(rounded(ForgeUi.surfaceContainer(root), 20));
+            filterChips[i].setTextColor(ForgeUi.onSurfaceVariant(root));
+        }
+        root.addView(filterRow);
         resultsBox = new LinearLayout(this);
         resultsBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(resultsBox);
@@ -510,6 +643,10 @@ public class ForgeHubActivity extends AppCompatActivity {
                 {"لعبة تخمين", "خمّن الرقم الصحيح", "puzzle"},
                 {"تطبيق طقس", "حالة الجو اليوم", "bulb"},
                 {"دردشة محلية", "رسائل داخل الجهاز", "chat"},
+                {"متجر بسيط", "منتجات وسلة شراء", "store"},
+                {"ملف شخصي", "صفحة تعريف أنيقة", "person"},
+                {"مؤقّت تركيز", "جلسات عمل وراحة", "timer"},
+                {"لوحة رسم", "ارسم بألوان هادئة", "palette"},
         };
         java.util.Map<String, Integer> templateIcons = new java.util.HashMap<>();
         templateIcons.put("article", R.drawable.ic_mtrl_article);
@@ -520,6 +657,10 @@ public class ForgeHubActivity extends AppCompatActivity {
         templateIcons.put("puzzle", R.drawable.ic_mtrl_puzzle);
         templateIcons.put("bulb", R.drawable.ic_mtrl_bulb);
         templateIcons.put("chat", R.drawable.ic_mtrl_chat);
+        templateIcons.put("store", R.drawable.ic_mtrl_store);
+        templateIcons.put("person", R.drawable.ic_mtrl_person);
+        templateIcons.put("timer", R.drawable.ic_mtrl_timer);
+        templateIcons.put("palette", R.drawable.ic_mtrl_palette);
         for (int i = 0; i < templates.length; i += 2) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -536,6 +677,7 @@ public class ForgeHubActivity extends AppCompatActivity {
                 card.setClickable(true);
                 card.setFocusable(true);
                 card.setOnClickListener(v -> createFromTemplate(t[0]));
+                ForgeUi.pressable(card);
                 card.addView(iconBadge(root, templateIcons.get(t[2]), 44, 21,
                         ForgeUi.surfaceContainer(root), ForgeUi.GOLD));
                 TextView name = text(root, t[0], 15, true, false);
@@ -585,6 +727,9 @@ public class ForgeHubActivity extends AppCompatActivity {
                 "كل المشاريع في ملف واحد", null, null);
         backupRow.setOnClickListener(v -> backupAll(backupRow));
         root.addView(backupRow);
+        root.addView(toolRow(root, R.drawable.ic_mtrl_restore, "استعادة نسخة احتياطية",
+                "اختر ملف ZIP لاستعادة مشاريعك", null,
+                v -> pickRestoreFile()));
         root.addView(toolRow(root, R.drawable.ic_mtrl_settings, "الإعدادات",
                 "مظهر وبلوكات ومكونات", null,
                 v -> startActivity(new Intent(this, SettingsActivity.class))));
@@ -599,6 +744,8 @@ public class ForgeHubActivity extends AppCompatActivity {
         root.addView(back);
 
         setContentView(scroll);
+        ForgeUi.enterTransition(this);
+        ForgeUi.staggerChildren(root);
         loadProjects();
     }
 

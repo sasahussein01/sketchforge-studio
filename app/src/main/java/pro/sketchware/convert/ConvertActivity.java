@@ -127,6 +127,8 @@ public class ConvertActivity extends AppCompatActivity {
         root.addView(back);
 
         setContentView(scroll);
+        ForgeUi.enterTransition(this);
+        ForgeUi.staggerChildren(root);
         renderProjects();
         handleAutotest(getIntent());
     }
