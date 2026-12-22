@@ -97,7 +97,7 @@ configurations.all {
     resolutionStrategy {
         // forceCore: keep AGP 8.5.2 compatibility for offline build
         exclude group: 'androidx.collection', module: 'collection-ktx'
-        'org.jetbrains.kotlin:kotlin-stdlib:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21'
+        force 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21', 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21'
     }
 }
 
