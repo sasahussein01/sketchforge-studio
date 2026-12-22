@@ -45,38 +45,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            mkdir -p shots
-            adb shell wm size 1080x2400
-            adb install -r sketchforge.apk
-            adb shell pm grant pro.sketchware android.permission.POST_NOTIFICATIONS || true
-            adb shell am start -n pro.sketchware/pro.sketchware.activities.main.activities.MainActivity
-            sleep 15
-            python3 ci_tap.py "Wait" || true
-            sleep 3
-            adb exec-out screencap -p > shots/01-home.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml shots/01-home.xml || true
-            adb shell dumpsys activity activities | grep -i -A2 -B2 sketchware > shots/activity-home.txt || true
-            python3 ci_tap.py "Forge" || python3 ci_tap.py "Hub" || true
-            sleep 4
-            adb exec-out screencap -p > shots/02-forge-hub.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml shots/02-forge-hub.xml || true
-            adb shell input keyevent 4
-            sleep 2
-            python3 ci_tap.py "Settings" || python3 ci_tap.py "الإعدادات" || true
-            sleep 3
-            adb exec-out screencap -p > shots/03-settings.png
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml shots/03-settings.xml || true
-            adb shell input keyevent 4
-            sleep 2
-            adb exec-out screencap -p > shots/04-back-home.png
-            adb shell pidof pro.sketchware > shots/pid.txt || echo "NOT RUNNING" > shots/pid.txt
-            adb logcat -d > shots/logcat.txt || true
-            grep -i -E "FATAL EXCEPTION|AndroidRuntime" shots/logcat.txt > shots/crashes.txt || echo "no crashes found" > shots/crashes.txt
-            ls -lh shots/
+          script: python3 ci_nav.py
 
       - name: Upload screenshots
         if: always()
