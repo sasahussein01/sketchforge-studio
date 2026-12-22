@@ -297,6 +297,13 @@
             android:label="MCP" />
 
         <activity
+            android:name="pro.sketchware.terminal.ForgeTerminalActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:label="Terminal"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name="com.besome.sketch.editor.manage.library.material3.Material3LibraryActivity"
             android:configChanges="orientation|screenSize" />
 

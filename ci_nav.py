@@ -108,6 +108,22 @@ if tap_text("Forge", exact=True):
                             headers={"Authorization": "Bearer " + tok,
                                      "Content-Type": "application/json"})
                         out.append(method + ": " + urllib.request.urlopen(req, timeout=10).read().decode()[:2000])
+                    # Restricted terminal via MCP: create project, ls it, rm must be refused
+                    def mcp_call(name, arguments):
+                        req = urllib.request.Request("http://127.0.0.1:8765/",
+                            data=json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                                "params": {"name": name, "arguments": arguments}}).encode(),
+                            headers={"Authorization": "Bearer " + tok,
+                                     "Content-Type": "application/json"})
+                        return urllib.request.urlopen(req, timeout=20).read().decode()
+                    created = mcp_call("create_project", {"app_name": "McpTermTest"})
+                    out.append("create_project: " + created[:500])
+                    m_id = re.search(r"sc_id=(\d+)", created)
+                    if m_id:
+                        out.append("run_command ls: " + mcp_call("run_command",
+                            {"sc_id": m_id.group(1), "command": "pwd; ls -la; echo forge-ok"})[:1000])
+                        out.append("run_command rm (must refuse): " + mcp_call("run_command",
+                            {"sc_id": m_id.group(1), "command": "rm -rf ."})[:500])
                     # wrong token must be rejected
                     try:
                         req = urllib.request.Request("http://127.0.0.1:8765/",
@@ -127,6 +143,25 @@ if tap_text("Forge", exact=True):
     if tap_text("Material"):
         time.sleep(4)
         shot("04e-icon-library")
+        back()
+        time.sleep(1)
+    # Terminal screen: open, run a quick command, screenshot
+    for _ in range(6):
+        sh("adb", "shell", "input", "swipe", "540", "700", "540", "1800", "300")
+        time.sleep(0.7)
+    shot("04f-forge-hub-restyled")
+    found_terminal = False
+    for _ in range(8):
+        if tap_text("Terminal"):
+            found_terminal = True
+            break
+        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "700", "300")
+        time.sleep(0.8)
+    if found_terminal:
+        time.sleep(3)
+        tap_text("ls -la", exact=True)
+        time.sleep(3)
+        shot("04g-terminal")
         back()
         time.sleep(1)
     back()

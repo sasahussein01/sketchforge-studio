@@ -16,13 +16,15 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import pro.sketchware.ForgeUi;
+
 /** MCP control screen: enable, show connection code/token, stop instantly. */
 public class McpActivity extends AppCompatActivity {
 
     private TextView status;
     private TextView code;
     private TextView logView;
-    private Button toggle;
+    private android.widget.TextView toggle;
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -44,36 +46,12 @@ public class McpActivity extends AppCompatActivity {
         return t;
     }
 
-    private Button button(String label, android.view.View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(16);
-        b.setTextColor(Color.parseColor("#141414"));
-        b.setBackground(bg(Color.parseColor("#C8A96A"), 18));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
-        lp.setMargins(0, dp(6), 0, dp(6));
-        b.setLayoutParams(lp);
-        b.setOnClickListener(l);
-        return b;
+    private android.view.View button(String label, android.view.View.OnClickListener l) {
+        return ForgeUi.button(this, label, l);
     }
 
     private LinearLayout card(LinearLayout parent, String title) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(16), dp(18), dp(16));
-        box.setBackground(bg(Color.parseColor("#1C1C22"), 24));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(10), 0, dp(10));
-        box.setLayoutParams(lp);
-        TextView h = text(title, 19, Color.WHITE, true);
-        h.setPadding(0, 0, 0, dp(8));
-        box.addView(h);
-        parent.addView(box);
-        return box;
+        return ForgeUi.section(this, parent, title);
     }
 
     private void refresh() {
@@ -98,29 +76,23 @@ public class McpActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#111114"));
+        scroll.setBackgroundColor(ForgeUi.surface(scroll));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(20), dp(16), dp(28));
         scroll.addView(root);
 
-        TextView title = text("MCP — تحكم الوكيل", 26, Color.WHITE, true);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-        TextView sub = text("خادم محلي بتوكن قوي: عناصر وبلوكات وأذونات واسم وصورة وبناء",
-                14, Color.parseColor("#B8B2A7"), false);
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(4), 0, dp(10));
-        root.addView(sub);
+        ForgeUi.header(this, root, "MCP — تحكم الوكيل",
+                "خادم محلي بتوكن قوي: عناصر وبلوكات وأذونات واسم وصورة وبناء وترمينال محدود");
 
         LinearLayout main = card(root, "الاتصال");
-        status = text("", 16, Color.parseColor("#E8E4DA"), true);
+        status = ForgeUi.text(this, root, "", 16, true, false);
         main.addView(status);
-        code = text("", 14, Color.parseColor("#D8D2C4"), false);
+        code = ForgeUi.text(this, root, "", 14, false, true);
         code.setPadding(0, dp(8), 0, dp(8));
         code.setTextIsSelectable(true);
         main.addView(code);
-        toggle = button("تفعيل MCP", v -> {
+        toggle = (TextView) button("تفعيل MCP", v -> {
             ForgeMcpServer server = ForgeMcpServer.get(this);
             try {
                 if (server.isRunning()) {
@@ -150,11 +122,11 @@ public class McpActivity extends AppCompatActivity {
                 + "وأوقف MCP فور انتهائك. النفق يحتاج خدمة خارجية تختارها بنفسك "
                 + "(مثل Cloudflare Tunnel) توجّه إلى المنفذ المحلي أعلاه؛ "
                 + "البرنامج لا يفتح أي نفق تلقائيًا.",
-                14, Color.parseColor("#E0B4B4"), false);
+                14, ForgeUi.onSurfaceVariant(root), false);
         tunnel.addView(warn);
         Switch sw = new Switch(this);
         sw.setText("أفهم التحذير وأريد إعداد نفق خارجي بنفسي");
-        sw.setTextColor(Color.WHITE);
+        sw.setTextColor(ForgeUi.onSurface(root));
         sw.setPadding(0, dp(10), 0, 0);
         sw.setOnCheckedChangeListener((b, checked) -> Toast.makeText(this,
                 checked ? "وجّه خدمة النفق إلى العنوان المحلي أعلاه مع التوكن"
@@ -163,7 +135,7 @@ public class McpActivity extends AppCompatActivity {
         tunnel.addView(sw);
 
         LinearLayout logCard = card(root, "سجل النشاط");
-        logView = text("", 13, Color.parseColor("#CFC9BB"), false);
+        logView = ForgeUi.text(this, root, "", 13, false, true);
         logCard.addView(logView);
         logCard.addView(button("تحديث السجل", v -> refresh()));
 

@@ -32,6 +32,8 @@ import pro.sketchware.activities.about.AboutActivity;
 import pro.sketchware.mcp.McpActivity;
 import pro.sketchware.material3.icons.MaterialIconLibraryActivity;
 import pro.sketchware.activities.settings.SettingsActivity;
+import pro.sketchware.ForgeUi;
+import pro.sketchware.terminal.ForgeTerminalActivity;
 
 /**
  * SketchForge Studio hub: templates, project search, statistics,
@@ -63,36 +65,16 @@ public class ForgeHubActivity extends AppCompatActivity {
         return t;
     }
 
-    private Button actionButton(String label, View.OnClickListener listener) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextSize(16);
-        b.setTextColor(Color.WHITE);
-        b.setBackground(cardBg(Color.parseColor("#C8A96A"), 18));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
-        lp.setMargins(0, dp(6), 0, dp(6));
-        b.setLayoutParams(lp);
-        b.setOnClickListener(listener);
-        return b;
+    private android.view.View actionButton(String label, View.OnClickListener listener) {
+        return ForgeUi.button(this, label, listener);
+    }
+
+    private android.view.View outlinedButton(String label, View.OnClickListener listener) {
+        return ForgeUi.outlinedButton(this, label, listener);
     }
 
     private LinearLayout section(LinearLayout parent, String title) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(16), dp(18), dp(16));
-        box.setBackground(cardBg(Color.parseColor("#1E1E2E"), 24));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(10), 0, dp(10));
-        box.setLayoutParams(lp);
-        TextView h = text(title, 19, Color.WHITE, true);
-        h.setPadding(0, 0, 0, dp(8));
-        box.addView(h);
-        parent.addView(box);
-        return box;
+        return ForgeUi.section(this, parent, title);
     }
 
     private File projectsDir() {
@@ -215,36 +197,30 @@ public class ForgeHubActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.parseColor("#12121C"));
+        scroll.setBackgroundColor(ForgeUi.surface(scroll));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(16), dp(20), dp(16), dp(28));
         scroll.addView(root);
 
-        TextView title = text("SketchForge Studio", 28, Color.WHITE, true);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-        TextView sub = text("مركز القوالب والبحث والنسخ الاحتياطي", 15,
-                Color.parseColor("#A5B4FC"), false);
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(4), 0, dp(10));
-        root.addView(sub);
+        ForgeUi.header(this, root, "SketchForge Studio",
+                "مركز القوالب والبحث والنسخ الاحتياطي وأدوات المطور");
 
         LinearLayout statsBox = section(root, "إحصائيات المشاريع");
-        stats = text("", 15, Color.parseColor("#E5E7EB"), false);
+        stats = ForgeUi.text(this, root, "", 15, false, true);
         statsBox.addView(stats);
         statsBox.addView(actionButton("تحديث الإحصائيات", v -> loadProjects()));
 
         LinearLayout searchBox = section(root, "بحث المشاريع");
         EditText input = new EditText(this);
         input.setHint("اكتب اسم المشروع…");
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.parseColor("#9CA3AF"));
-        input.setBackground(cardBg(Color.parseColor("#2A2A3C"), 16));
+        input.setTextColor(ForgeUi.onSurface(root));
+        input.setHintTextColor(ForgeUi.onSurfaceVariant(root));
+        input.setBackground(ForgeUi.rounded(ForgeUi.surfaceContainer(root), 16, this));
         input.setPadding(dp(16), dp(14), dp(16), dp(14));
         searchBox.addView(input);
         searchBox.addView(actionButton("بحث", v -> search(input.getText().toString().trim())));
-        results = text("", 15, Color.parseColor("#E5E7EB"), false);
+        results = ForgeUi.text(this, root, "", 15, false, true);
         results.setPadding(0, dp(8), 0, 0);
         searchBox.addView(results);
 
@@ -257,11 +233,15 @@ public class ForgeHubActivity extends AppCompatActivity {
             templates.addView(actionButton(name, v -> createFromTemplate(name)));
         }
 
-        LinearLayout tools = section(root, "أدوات واختصارات");
-        tools.addView(actionButton("MCP — تحكم الوكيل بالتوكن", v ->
+        LinearLayout dev = section(root, "أدوات المطور والوكيل");
+        dev.addView(actionButton("Terminal — طرفية لينكس", v ->
+                startActivity(new Intent(this, ForgeTerminalActivity.class))));
+        dev.addView(actionButton("MCP — تحكم الوكيل بالتوكن", v ->
                 startActivity(new Intent(this, McpActivity.class))));
-        tools.addView(actionButton("مكتبة أيقونات Material", v ->
+        dev.addView(outlinedButton("مكتبة أيقونات Material", v ->
                 startActivity(new Intent(this, MaterialIconLibraryActivity.class))));
+
+        LinearLayout tools = section(root, "أدوات واختصارات");
         tools.addView(actionButton("المفضلة", v -> showFavorites()));
         tools.addView(actionButton("نسخ احتياطي لكل المشاريع (ZIP)", v -> backupAll()));
         tools.addView(actionButton("الإعدادات", v ->

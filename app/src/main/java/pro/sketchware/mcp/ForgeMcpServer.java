@@ -234,6 +234,8 @@ public final class ForgeMcpServer {
                 {"create_custom_block", "Append a custom block to the project custom_blocks file. args: sc_id, name, spec?, code?"},
                 {"set_permissions", "Set requested Android permissions list for project. args: sc_id, permissions[]"},
                 {"build_project", "Request a build: writes forge_build_request.json; build runs from the editor Run button. args: sc_id"},
+                {"terminal_info", "Describe the restricted MCP terminal: allowed programs, limits, workspace. args: none"},
+                {"run_command", "Run a restricted shell command inside the project data dir (allowlisted file/project commands only, 15s timeout, no network/root/package commands). args: sc_id, command"},
         };
         JSONArray arr = new JSONArray();
         for (String[] t : tools) {
@@ -374,6 +376,22 @@ public final class ForgeMcpServer {
                 o.put("note", "Open the project in SketchForge and press Run to build.");
                 writeText(safeFile(a.getString("sc_id"), "forge_build_request.json"), o.toString(2));
                 return "build requested; press Run in the editor to compile";
+            }
+            case "terminal_info":
+                return "Forge Terminal (MCP restricted)\n"
+                        + "cwd: project data dir of sc_id\n"
+                        + "allowed programs: ls cat head tail grep find wc du echo pwd "
+                        + "mkdir cp mv touch stat file sort uniq cut tr sed awk zip unzip "
+                        + "tar md5sum sha256sum date whoami uname env printenv\n"
+                        + "blocked: rm, su, network, package/system commands, paths outside workspace\n"
+                        + "timeout: 15s, output cap: 64KB. Token required; server only runs while enabled.";
+            case "run_command": {
+                File cwd = projectDataDir(a.getString("sc_id"));
+                pro.sketchware.terminal.ForgeShell.Result r =
+                        pro.sketchware.terminal.ForgeShell.runRestricted(
+                                a.getString("command"), cwd);
+                addLog("run_command exit=" + r.exitCode);
+                return "[exit " + r.exitCode + "]\n" + r.output;
             }
             default:
                 throw new Exception("unknown tool: " + name);
