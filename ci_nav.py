@@ -111,8 +111,13 @@ if tap_text("آلة حاسبة"):
         tap_text("CANCEL", exact=True)
         time.sleep(2)
         shot("04d-template-after-run")
-        for _ in range(3):
+        for _ in range(6):
+            if "Search for projects" in ui_text():
+                break
             sh("adb", "shell", "input", "keyevent", "4")
+            time.sleep(1)
+            tap_text("No", exact=True)
+            tap_xy(70, 175)
             time.sleep(1)
 open("shots/template-test.txt", "w").write(
     "template project built: " + str(template_built))
