@@ -242,13 +242,9 @@ def drag_to_canvas(title, drop_y):
     if not pos:
         return False
     x, y = pos
-    # One shell session: long-press to pick up, drag, drop on the canvas.
-    moves = "; ".join(
-        f"input motionevent MOVE {x + (700 - x) * s // 12} {y + (drop_y - y) * s // 12}; sleep 0.12"
-        for s in range(1, 13))
-    sh("adb", "shell",
-       f"input motionevent DOWN {x} {y}; sleep 1.2; {moves}; "
-       f"input motionevent UP 700 {drop_y}")
+    # Android draganddrop: long-press pick-up, drag, drop on the canvas.
+    sh("adb", "shell", "input", "draganddrop", str(x), str(y),
+       "700", str(drop_y), "2500")
     time.sleep(2)
     return True
 
