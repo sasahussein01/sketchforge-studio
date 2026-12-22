@@ -51,8 +51,7 @@ public final class ForgeUi {
     }
 
     public static int primary(View v) {
-        return MaterialColors.getColor(v, com.google.android.material.R.attr.colorPrimary,
-                Color.BLUE);
+        return MaterialColors.getColor(v, R.attr.colorPrimary, Color.BLUE);
     }
 
     public static int outlineVariant(View v) {
