@@ -522,7 +522,7 @@ public class Ox {
                         "?attr/colorOnSurfaceVariant"));
                 widgetTag.addChildNode(column);
             }
-            case ViewBeans.VIEW_TYPE_M3_AUDIO_PLAYER -> {
+            case ViewBeans.VIEW_TYPE_FORGE_AUDIO_PLAYER -> {
                 widgetTag.addChildNode(syntheticText("Play", "14sp", "?attr/colorPrimary"));
                 XmlBuilder column = new XmlBuilder("LinearLayout");
                 column.addAttribute("android", "layout_width", "0dp");

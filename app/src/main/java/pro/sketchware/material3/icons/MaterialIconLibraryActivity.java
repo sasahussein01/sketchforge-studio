@@ -175,7 +175,7 @@ public class MaterialIconLibraryActivity extends BaseAppCompatActivity
         group.setPadding(pad, dp(8), pad, 0);
         for (int i = 0; i < labels.length; i++) {
             Chip chip = new Chip(this, null,
-                    com.google.android.material.R.attr.chipFilterStyle);
+                    0);
             chip.setId(ViewGroup.generateViewId());
             chip.setText(labels[i]);
             chip.setCheckable(true);

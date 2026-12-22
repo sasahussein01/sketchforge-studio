@@ -354,10 +354,10 @@ public final class Material3ItemFactory {
 
         ItemM3Chip(Context context, Material3Widgets.Spec spec) {
             super(context, null, switch (spec.typeName) {
-                case "M3FilterChip" -> com.google.android.material.R.attr.chipFilterStyle;
-                case "M3InputChip" -> com.google.android.material.R.attr.chipInputStyle;
-                case "M3SuggestionChip" -> com.google.android.material.R.attr.chipSuggestionStyle;
-                default -> com.google.android.material.R.attr.chipAssistStyle;
+                case "M3FilterChip" -> 0;
+                case "M3InputChip" -> 0;
+                case "M3SuggestionChip" -> 0;
+                default -> 0;
             });
             setFocusable(false);
             setClickable(false);
@@ -692,7 +692,7 @@ public final class Material3ItemFactory {
         menu.add(Menu.NONE, 3, Menu.NONE, "Profile").setIcon(R.drawable.ic_mtrl_profile);
     }
 
-    static class ItemM3NavigationBar extends NavigationBarView implements ItemView {
+    static class ItemM3NavigationBar extends com.google.android.material.bottomnavigation.BottomNavigationView implements ItemView {
         private final Selection selection = new Selection();
 
         ItemM3NavigationBar(Context context) {
