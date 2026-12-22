@@ -40,7 +40,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
@@ -51,7 +51,9 @@ jobs:
             adb install -r sketchforge.apk
             adb shell pm grant pro.sketchware android.permission.POST_NOTIFICATIONS || true
             adb shell am start -n pro.sketchware/pro.sketchware.activities.main.activities.MainActivity
-            sleep 12
+            sleep 15
+            python3 ci_tap.py "Wait" || true
+            sleep 3
             adb exec-out screencap -p > shots/01-home.png
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ui.xml shots/01-home.xml || true
