@@ -205,7 +205,8 @@ sh("adb", "push", "sample-android-studio.zip", "/sdcard/Download/sample-android-
 # Import via autotest intent
 sh("adb", "shell", "am", "start", "-n",
    "pro.sketchware/pro.sketchware.convert.ConvertActivity",
-   "--es", "autotest_import", "/sdcard/Download/sample-android-studio.zip")
+   "--es", "autotest_import", "/sdcard/Download/sample-android-studio.zip",
+   "--es", "autotest_open", "1")
 sc_id = ""
 for _ in range(30):
     time.sleep(2)
@@ -222,9 +223,6 @@ shot("20-convert-import")
 
 # Open imported project in design editor
 if sc_id:
-    sh("adb", "shell", "am", "start", "-n",
-       "pro.sketchware/com.besome.sketch.design.DesignActivity",
-       "--es", "sc_id", sc_id)
     time.sleep(10)
     shot("21-imported-editor")
     ui = open("shots/21-imported-editor.xml", encoding="utf-8", errors="ignore").read()

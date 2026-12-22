@@ -24,6 +24,8 @@ import java.util.HashMap;
 
 import a.a.a.lC;
 import a.a.a.yB;
+import com.besome.sketch.design.DesignActivity;
+
 import pro.sketchware.ForgeUi;
 import pro.sketchware.R;
 
@@ -165,6 +167,14 @@ public class ConvertActivity extends AppCompatActivity {
                         : "فشل الاستيراد", Toast.LENGTH_LONG).show();
             });
             writeAutotestResult("import", r);
+            if (r.ok && getIntent() != null
+                    && "1".equals(getIntent().getStringExtra("autotest_open"))) {
+                runOnUiThread(() -> {
+                    Intent i = new Intent(this, DesignActivity.class);
+                    i.putExtra("sc_id", r.scId);
+                    startActivity(i);
+                });
+            }
         }).start();
     }
 

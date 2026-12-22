@@ -291,7 +291,7 @@
 
         <activity android:name="pro.sketchware.activities.resourceseditor.ResourcesEditorActivity" />
 
-        <activity android:name="pro.sketchware.convert.ConvertActivity" />
+        <activity android:name="pro.sketchware.convert.ConvertActivity" android:exported="true" />
         <activity
             android:name="pro.sketchware.mcp.McpActivity"
             android:exported="false"
