@@ -120,6 +120,9 @@ if tap_text("آلة حاسبة"):
             sh("adb", "shell", "input", "keyevent", "4")
             time.sleep(1)
             tap_text("No", exact=True)
+            if tap_text("Save & exit", exact=True) or tap_text("Exit", exact=True):
+                time.sleep(2)
+                continue
             tap_xy(70, 175)
             time.sleep(1)
 open("shots/template-test.txt", "w").write(
@@ -127,7 +130,8 @@ open("shots/template-test.txt", "w").write(
 
 # Settings: Forge features pinned at the top (no Forge Hub tab anymore)
 tap_text("No", exact=True)
-time.sleep(1)
+tap_text("Save & exit", exact=True)
+time.sleep(2)
 tap_xy(125, 175)
 time.sleep(2)
 shot("04e-drawer")
