@@ -391,8 +391,8 @@ public final class ForgeTemplates {
         a.a.a.hC fileMgr = jC.b(scId, false);
         fileMgr.a(pages);
         fileMgr.b(new ArrayList<>());
-        fileMgr.l();
         fileMgr.j();
+        fileMgr.l();
 
         a.a.a.eC data = jC.a(scId, false);
         for (int i = 0; i < t.pages.size(); i++) {
@@ -409,7 +409,7 @@ public final class ForgeTemplates {
             for (String code : init) {
                 if (code == null) {
                     BlockBean perm = new BlockBean(String.valueOf(bid++),
-                            "add permission %s", " ", "addPermission");
+                            "Permission Command Block: add %m.Permission", " ", "addPermission");
                     perm.parameters.add("INTERNET");
                     initBlocks.add(perm);
                 } else {
@@ -431,12 +431,14 @@ public final class ForgeTemplates {
             }
         }
         data.j();
+        fileMgr.j();
+        fileMgr.l();
         jC.a();
         return scId;
     }
 
     private static BlockBean addSource(int id, String code) {
-        BlockBean b = new BlockBean(String.valueOf(id), "add source directly %s",
+        BlockBean b = new BlockBean(String.valueOf(id), "add source directly %s.inputOnly",
                 " ", "addSourceDirectly");
         b.parameters.add(code);
         return b;

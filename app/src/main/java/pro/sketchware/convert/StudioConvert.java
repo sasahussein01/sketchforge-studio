@@ -225,8 +225,8 @@ public final class StudioConvert {
             a.a.a.hC fileMgr = jC.b(scId, false);
             fileMgr.a(pages);
             fileMgr.b(new ArrayList<>());
-            fileMgr.l();
-            fileMgr.j();
+            fileMgr.j(); // rebuild xml/java name lists BEFORE writing
+            fileMgr.l(); // write the file list (all pages)
 
             a.a.a.eC data = jC.a(scId, false);
             int totalViews = 0;
@@ -241,6 +241,11 @@ public final class StudioConvert {
                 List<ViewBean> beans = new ArrayList<>();
                 if (layout.exists()) {
                     beans = parseLayout(layout, strings, colors);
+                }
+                if (beans.isEmpty()) {
+                    beans = fallbackViews(a.className, layoutName);
+                    r.line("تنبيه: لا تخطيط XML لصفحة " + page.fileName
+                            + " (Compose أو Binding) — أضفت عناصر بديلة ظاهرة في المعاينة");
                 }
                 for (ViewBean b : beans) data.a(page.getXmlName(), b);
                 totalViews += beans.size();
@@ -257,7 +262,7 @@ public final class StudioConvert {
                 for (String perm : mi.permissions) {
                     String shortPerm = perm.replace("android.permission.", "");
                     BlockBean b = new BlockBean(String.valueOf(bid++),
-                            "add permission %s", " ", "addPermission");
+                            "Permission Command Block: add %m.Permission", " ", "addPermission");
                     b.parameters.add(shortPerm);
                     init.add(b);
                 }
@@ -288,6 +293,8 @@ public final class StudioConvert {
                 }
             }
             data.j(); // save view + logic files
+            fileMgr.j();
+            fileMgr.l();
             r.line("بلوكات منطق: " + totalBlocks + " (Add Source + أذونات)");
 
             // Resources: values, images, icon
@@ -317,7 +324,7 @@ public final class StudioConvert {
     }
 
     private static BlockBean addSource(int id, String code) {
-        BlockBean b = new BlockBean(String.valueOf(id), "add source directly %s",
+        BlockBean b = new BlockBean(String.valueOf(id), "add source directly %s.inputOnly",
                 " ", "addSourceDirectly");
         b.parameters.add(code);
         return b;
@@ -514,6 +521,12 @@ public final class StudioConvert {
         if (m.find()) return m.group(1);
         m = Pattern.compile("inflate\\s*\\(\\s*R\\.layout\\.([A-Za-z0-9_]+)").matcher(code);
         if (m.find()) return m.group(1);
+        m = Pattern.compile("(\\w+)Binding\\.inflate").matcher(code);
+        if (m.find()) {
+            String snake = m.group(1).replaceAll("([a-z0-9])([A-Z])", "$1_$2")
+                    .toLowerCase(Locale.ROOT);
+            if (new File(resDir, "layout/" + snake + ".xml").exists()) return snake;
+        }
         for (String guess : new String[]{"activity_main", "main",
                 "activity_" + pageName(a.className)}) {
             if (new File(resDir, "layout/" + guess + ".xml").exists()) return guess;
@@ -564,10 +577,19 @@ public final class StudioConvert {
             List<String> stack = new ArrayList<>();
             List<Integer> childCounts = new ArrayList<>();
             boolean rootSeen = false;
+            int skipDepth = 0;
+            java.util.Set<String> usedIds = new java.util.HashSet<>();
             int ev;
             while ((ev = p.next()) != XmlPullParser.END_DOCUMENT) {
                 if (ev == XmlPullParser.START_TAG) {
                     String tag = p.getName();
+                    // Data-binding <layout> wrapper is transparent; <data>
+                    // sections are skipped entirely.
+                    if ("layout".equals(tag)) continue;
+                    if ("data".equals(tag) || skipDepth > 0) {
+                        skipDepth++;
+                        continue;
+                    }
                     if (!rootSeen) {
                         rootSeen = true;
                         stack.add("root");
@@ -592,6 +614,11 @@ public final class StudioConvert {
                         id = base + c;
                     }
                     id = sanitizeId(id, "view");
+                    if (!usedIds.add(id)) {
+                        int c = 2;
+                        while (!usedIds.add(id + c)) c++;
+                        id = id + c;
+                    }
                     ViewBean b = new ViewBean(id, type);
                     b.parent = parent;
                     b.parentType = parent.equals("root") ? 0 : 0;
@@ -636,6 +663,11 @@ public final class StudioConvert {
                     stack.add(id);
                     childCounts.add(0);
                 } else if (ev == XmlPullParser.END_TAG) {
+                    if (skipDepth > 0) {
+                        skipDepth--;
+                        continue;
+                    }
+                    if ("layout".equals(p.getName())) continue;
                     if (stack.size() > 1) {
                         stack.remove(stack.size() - 1);
                         childCounts.remove(childCounts.size() - 1);
@@ -754,6 +786,7 @@ public final class StudioConvert {
                     || s.contains("setOnClickListener")) continue;
             s = transform(s, varToId, classToPage);
             if (s == null || s.isEmpty()) continue;
+            if (!isSafeStatement(s, varToId)) continue;
             out.add(s + ";");
         }
         return out;
@@ -790,6 +823,72 @@ public final class StudioConvert {
         // Skip declarations Sketchware cannot host at statement level
         if (s.matches("(?s)(public|private|protected)\\s+.*")) return null;
         return s;
+    }
+
+    /**
+     * Only keep statements that compile inside Sketchware's generated
+     * activity: view setText/setVisibility on known view ids, Toast,
+     * Intent/startActivity to known pages, and simple field assignments.
+     * Everything else stays preserved in the original source file kept
+     * in the project, so big real projects still build without errors.
+     */
+    private static boolean isSafeStatement(String s, Map<String, String> varToId) {
+        if (s.contains("Toast.makeText")) return true;
+        if (s.contains("startActivity") && s.contains("Intent")) return true;
+        for (String id : varToId.values()) {
+            if (s.startsWith(id + ".setText(") || s.startsWith(id + ".setVisibility(")
+                    || s.startsWith(id + ".setEnabled(") || s.startsWith(id + ".setChecked(")) {
+                return !s.contains("R.") && !s.contains("getString(");
+            }
+        }
+        // simple numeric/string field assignment or increment
+        if (s.matches("[A-Za-z_]\\w*\\s*(\\+\\+|--|[+\\-*/]?=\\s*[0-9\"].*)")) {
+            return !s.contains("(") || s.contains("Math.");
+        }
+        return false;
+    }
+
+    private static List<ViewBean> fallbackViews(String className, String layoutName) {
+        List<ViewBean> beans = new ArrayList<>();
+        ViewBean title = new ViewBean("titleText", ViewBean.VIEW_TYPE_WIDGET_TEXTVIEW);
+        title.parent = "root";
+        title.index = 0;
+        title.layout.width = -1;
+        title.layout.height = -2;
+        title.layout.marginLeft = 16;
+        title.layout.marginRight = 16;
+        title.layout.marginTop = 20;
+        title.text.text = className;
+        title.text.textSize = 22;
+        title.text.textColor = 0xFF1B1B1F;
+        beans.add(title);
+        ViewBean note = new ViewBean("noteText", ViewBean.VIEW_TYPE_WIDGET_TEXTVIEW);
+        note.parent = "root";
+        note.index = 1;
+        note.layout.width = -1;
+        note.layout.height = -2;
+        note.layout.marginLeft = 16;
+        note.layout.marginRight = 16;
+        note.layout.marginTop = 8;
+        note.text.text = "صفحة مستوردة من Android Studio — التخطيط الأصلي "
+                + layoutName + " غير XML أو Compose، والسورس الأصلي محفوظ في المشروع";
+        note.text.textSize = 15;
+        note.text.textColor = 0xFF444444;
+        beans.add(note);
+        ViewBean btn = new ViewBean("actionButton", ViewBean.VIEW_TYPE_WIDGET_BUTTON);
+        btn.parent = "root";
+        btn.index = 2;
+        btn.layout.width = -1;
+        btn.layout.height = -2;
+        btn.layout.marginLeft = 16;
+        btn.layout.marginRight = 16;
+        btn.layout.marginTop = 12;
+        btn.layout.backgroundColor = 0xFFC8A96A;
+        btn.text.text = "زر تجريبي";
+        btn.text.textSize = 16;
+        btn.text.textColor = 0xFF2B2118;
+        beans.add(btn);
+        return beans;
     }
 
     private static void copyValues(File resDir, File dataDir, Result r) {

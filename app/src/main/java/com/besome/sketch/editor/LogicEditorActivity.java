@@ -228,7 +228,7 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
                     if (next2.nextBlock >= 0 && (nextBlock = blockIdsAndBlocks.get(next2.nextBlock)) != null) {
                         runOnUiThread(() -> block.b(nextBlock));
                     }
-                    for (int i = 0; i < next2.parameters.size(); i++) {
+                    for (int i = 0; i < next2.parameters.size() && i < block.V.size(); i++) {
                         String parameter = next2.parameters.get(i);
                         if (parameter != null && !parameter.isEmpty()) {
                             if (parameter.charAt(0) == '@') {
