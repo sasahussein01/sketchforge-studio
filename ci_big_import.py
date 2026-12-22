@@ -161,6 +161,17 @@ for attempt in range(3):
     sh("adb", "shell", "input", "tap", "540", "175")
     time.sleep(2)
 check("page navigation to another page", navigated)
+# richer preview: open the event page if present
+if "event" in pages:
+    sh("adb", "shell", "input", "tap", "330", "2200")
+    time.sleep(2)
+    for _ in range(4):
+        if tap_text("event.xml"):
+            break
+        sh("adb", "shell", "input", "swipe", "540", "1800", "540", "600", "350")
+        time.sleep(1)
+    time.sleep(3)
+    shot("33b-big-editor-event")
 
 # Blocks: Event tab -> onCreate -> logic blocks, must not crash
 blocks_ok = False
