@@ -69,7 +69,7 @@ public final class ForgeTemplates {
         Page click(String id, String code) { clicks.put(id, code); return this; }
     }
 
-    private static ViewBean view(String id, int type, String text, String hint, float size) {
+    private static ViewBean view(String id, int type, String text, String hint, int size) {
         ViewBean b = new ViewBean(id, type);
         b.layout.width = -1;
         b.layout.height = -2;
