@@ -1,0 +1,18 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/item_projects"
+        android:icon="@drawable/ic_mtrl_list"
+        android:title="Projects" />
+
+    <item
+        android:id="@+id/item_sketchub"
+        android:icon="@drawable/sketchub_letter_logo"
+        android:title="Store" />
+
+    <item
+        android:id="@+id/item_forge_hub"
+        android:icon="@drawable/ic_mtrl_add_circle"
+        android:title="Forge" />
+
+</menu>
