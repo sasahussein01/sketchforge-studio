@@ -16,10 +16,17 @@ jobs:
           java-version: 17
           distribution: temurin
 
+      - name: Install SDK platform 36 and build-tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
       - name: Build debug APK
         run: |
-          sed -i 's/org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4g/' gradle.properties || true
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --stacktrace --console=plain
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/sketchforge.apk"
           ls -lh "$GITHUB_WORKSPACE/sketchforge.apk"
 
