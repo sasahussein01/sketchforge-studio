@@ -42,6 +42,7 @@ import pro.sketchware.R;
 import pro.sketchware.activities.about.AboutActivity;
 import pro.sketchware.activities.settings.SettingsActivity;
 import pro.sketchware.material3.icons.MaterialIconLibraryActivity;
+import pro.sketchware.convert.ConvertActivity;
 import pro.sketchware.mcp.McpActivity;
 import pro.sketchware.terminal.ForgeTerminalActivity;
 
@@ -565,6 +566,9 @@ public class ForgeHubActivity extends AppCompatActivity {
         root.addView(toolRow(root, R.drawable.ic_mtrl_palette, "مكتبة أيقونات Material",
                 "٢١٩١ أيقونة × ٥ أنماط مع بحث", null,
                 v -> startActivity(new Intent(this, MaterialIconLibraryActivity.class))));
+        root.addView(toolRow(root, R.drawable.ic_mtrl_swap_vertical, "تحويل المشاريع",
+                "Sketchware ↔ Android Studio رايح جاي", "جديد",
+                v -> startActivity(new Intent(this, ConvertActivity.class))));
 
         // Shortcuts
         sectionTitle(root, "أدوات واختصارات", null);
