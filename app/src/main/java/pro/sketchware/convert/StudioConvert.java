@@ -658,6 +658,7 @@ public final class StudioConvert {
                         b.text.textColor = parseColor(colors.get(tc.substring(7)), 0xFF000000);
                     }
                     if ("true".equals(attr(p, "checked"))) b.checked = 1;
+                    b.image.resName = "";
                     String src = attr(p, "src");
                     if (src.startsWith("@drawable/") || src.startsWith("@mipmap/")) {
                         b.image.resName = src.substring(src.indexOf('/') + 1);
