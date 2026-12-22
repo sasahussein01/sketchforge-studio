@@ -197,7 +197,7 @@ for i in range(72):
         break
     if "Show compile log" in ui_now:
         shot("37-big-build-error")
-        if tap_text("Show compile log"):
+        if tap_text("Show", exact=True):
             time.sleep(3)
             shot("37b-big-compile-log")
             open("shots/big-compile-log.txt", "w").write(ui_text())
