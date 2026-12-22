@@ -102,8 +102,9 @@ if tap_text("Settings"):
 else:
     back()
 time.sleep(1)
-tap_xy(900, 900)
-time.sleep(1)
+back()
+tap_text("Projects", exact=True)
+time.sleep(2)
 shot("08-home-again")
 
 # Create a project: FAB bottom-right area, then fill name if a form appears
