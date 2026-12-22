@@ -150,7 +150,7 @@ if tap_text("Settings"):
                 xml = ""
                 for node in nodes():
                     xml += node.get("text", "") + "\n"
-                m_url = re.search(r"(https?://bore\.pub:\\d+|https://[a-z0-9-]+\\.loca\\.lt)", xml)
+                m_url = re.search(r"(https://[a-z0-9-]+\.tunnelmole\.net|https?://bore\.pub:\d+|https://[a-z0-9-]+\.loca\.lt)", xml)
                 m_tok = re.search(r"([0-9a-f]{48})", xml)
                 if m_url and m_tok:
                     public_url = m_url.group(1)

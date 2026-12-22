@@ -15,6 +15,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.Iterator;
+import java.util.Map;
 
 /**
  * Automatic public tunnel for the MCP server — one tap, no commands,
@@ -106,24 +110,310 @@ public final class ForgeTunnel {
     }
 
     private void run() {
-        String boreError;
+        StringBuilder errors = new StringBuilder();
+        // Primary: Tunnelmole (free HTTPS URL, no account, WebSocket).
         try {
-            runBore();
-            return; // bore ran until stopped/disconnected
+            runTunnelmole();
+            return;
         } catch (Exception e) {
-            boreError = String.valueOf(e.getMessage());
+            errors.append("tunnelmole: ").append(describe(e));
         }
         if (stopping) return;
-        // Automatic fallback: localtunnel, also account-free.
+        try {
+            runBore();
+            return;
+        } catch (Exception e) {
+            errors.append(" | bore.pub: ").append(describe(e));
+        }
+        if (stopping) return;
         try {
             runLocaltunnel();
             return;
         } catch (Exception e) {
             if (stopping) return;
-            error = "bore.pub: " + boreError + " | localtunnel: " + e.getMessage();
+            errors.append(" | localtunnel: ").append(describe(e));
+            error = errors.toString();
             publicUrl = "";
             provider = "";
             setState(State.ERROR);
+        }
+    }
+
+    private String describe(Exception e) {
+        String m = e.getMessage();
+        return e.getClass().getSimpleName() + (m == null || m.isEmpty() ? "" : ": " + m);
+    }
+
+    // ---------- Tunnelmole (primary) ----------
+    // Protocol from the open-source MIT client (robbie-cahill/tunnelmole-client):
+    // WebSocket to service.tunnelmole.com, send {"type":"initialise","clientId":...},
+    // server replies {"type":"hostnameAssigned","hostname":"<id>.tunnelmole.net"} and
+    // forwards each public HTTP request as {"type":"forwardedRequest",requestId,url,
+    // method,headers,body(base64)}; client answers {"type":"forwardedResponse",
+    // requestId,url,statusCode,headers,body(base64)}.
+
+    private final Object wsSendLock = new Object();
+    private OutputStream wsOut;
+
+    private void runTunnelmole() throws Exception {
+        Socket ws = new Socket();
+        ws.setKeepAlive(true);
+        ws.setTcpNoDelay(true);
+        ws.connect(new InetSocketAddress("service.tunnelmole.com", 80), 15000);
+        control = ws;
+        wsOut = ws.getOutputStream();
+        InputStream in = ws.getInputStream();
+        // WebSocket upgrade handshake (RFC 6455).
+        byte[] keyBytes = new byte[16];
+        new SecureRandom().nextBytes(keyBytes);
+        String key = Base64.getEncoder().encodeToString(keyBytes);
+        String handshake = "GET / HTTP/1.1\r\n"
+                + "Host: service.tunnelmole.com\r\n"
+                + "Upgrade: websocket\r\n"
+                + "Connection: Upgrade\r\n"
+                + "Sec-WebSocket-Key: " + key + "\r\n"
+                + "Sec-WebSocket-Version: 13\r\n\r\n";
+        wsOut.write(handshake.getBytes(StandardCharsets.UTF_8));
+        wsOut.flush();
+        String headers = readHttpHeaders(in);
+        if (!headers.contains(" 101")) {
+            throw new Exception("websocket upgrade refused: "
+                    + headers.split("\r\n")[0]);
+        }
+        JSONObject init = new JSONObject();
+        init.put("type", "initialise");
+        init.put("clientId", randomClientId());
+        JSONObject info = new JSONObject();
+        info.put("isCli", false);
+        info.put("isNpm", false);
+        info.put("nodeVersion", "android");
+        info.put("tunnelmoleVersion", "sketchforge");
+        init.put("connectionInfo", info);
+        wsSendText(init.toString());
+        // Message loop.
+        ByteArrayOutputStream fragment = null;
+        while (!stopping) {
+            WsFrame frame = readWsFrame(in);
+            if (frame == null) throw new Exception("tunnelmole connection closed");
+            if (frame.opcode == 0x9) { // ping -> pong
+                wsSendFrame(0xA, frame.payload);
+                continue;
+            }
+            if (frame.opcode == 0x8) throw new Exception("tunnelmole closed the tunnel");
+            if (frame.opcode == 0x0) { // continuation
+                if (fragment != null) fragment.write(frame.payload);
+                if (frame.fin && fragment != null) {
+                    handleTunnelmoleMessage(fragment.toString(StandardCharsets.UTF_8.name()));
+                    fragment = null;
+                }
+                continue;
+            }
+            if (frame.opcode == 0x1 || frame.opcode == 0x2) {
+                if (frame.fin) {
+                    handleTunnelmoleMessage(new String(frame.payload, StandardCharsets.UTF_8));
+                } else {
+                    fragment = new ByteArrayOutputStream();
+                    fragment.write(frame.payload);
+                }
+            }
+        }
+    }
+
+    private void handleTunnelmoleMessage(String text) {
+        try {
+            JSONObject msg = new JSONObject(text);
+            String type = msg.optString("type", "");
+            if ("hostnameAssigned".equals(type)) {
+                String hostname = msg.optString("hostname", "");
+                if (!hostname.isEmpty()) {
+                    provider = "tunnelmole";
+                    publicUrl = "https://" + hostname;
+                    setState(State.CONNECTED);
+                }
+            } else if ("forwardedRequest".equals(type)) {
+                Thread t = new Thread(() -> forwardTunnelmoleRequest(msg),
+                        "forge-tunnel-tm-req");
+                t.setDaemon(true);
+                t.start();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void forwardTunnelmoleRequest(JSONObject msg) {
+        String requestId = msg.optString("requestId", "");
+        String url = msg.optString("url", "/");
+        int status = 502;
+        JSONObject respHeaders = new JSONObject();
+        byte[] respBody = new byte[0];
+        try {
+            HttpURLConnection conn = (HttpURLConnection) new URL(
+                    "http://127.0.0.1:" + localPort + url).openConnection();
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(60000);
+            conn.setInstanceFollowRedirects(false);
+            String method = msg.optString("method", "GET");
+            conn.setRequestMethod(method);
+            JSONObject headers = msg.optJSONObject("headers");
+            if (headers != null) {
+                Iterator<String> keys = headers.keys();
+                while (keys.hasNext()) {
+                    String k = keys.next();
+                    String lk = k.toLowerCase();
+                    if (lk.equals("host") || lk.equals("content-length")
+                            || lk.equals("connection")) continue;
+                    conn.setRequestProperty(k, headers.optString(k, ""));
+                }
+            }
+            String body64 = msg.optString("body", "");
+            if (!body64.isEmpty() && !method.equals("GET") && !method.equals("HEAD")) {
+                byte[] body = Base64.getDecoder().decode(body64);
+                conn.setDoOutput(true);
+                conn.setFixedLengthStreamingMode(body.length);
+                try (OutputStream o = conn.getOutputStream()) { o.write(body); }
+            }
+            status = conn.getResponseCode();
+            for (Map.Entry<String, java.util.List<String>> e
+                    : conn.getHeaderFields().entrySet()) {
+                if (e.getKey() == null || e.getValue() == null || e.getValue().isEmpty()) continue;
+                String lk = e.getKey().toLowerCase();
+                if (lk.equals("content-length") || lk.equals("transfer-encoding")
+                        || lk.equals("connection")) continue;
+                respHeaders.put(e.getKey(), e.getValue().get(0));
+            }
+            InputStream rin = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            if (rin != null) {
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] chunk = new byte[16384];
+                int n;
+                while ((n = rin.read(chunk)) != -1) buf.write(chunk, 0, n);
+                respBody = buf.toByteArray();
+            }
+        } catch (Exception e) {
+            respBody = ("SketchForge MCP unreachable: " + e.getMessage())
+                    .getBytes(StandardCharsets.UTF_8);
+            try { respHeaders.put("content-type", "text/plain; charset=utf-8"); }
+            catch (Exception ignored) {}
+        }
+        try {
+            JSONObject resp = new JSONObject();
+            resp.put("type", "forwardedResponse");
+            resp.put("requestId", requestId);
+            resp.put("url", url);
+            resp.put("statusCode", status);
+            resp.put("headers", respHeaders);
+            resp.put("body", Base64.getEncoder().encodeToString(respBody));
+            wsSendText(resp.toString());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String randomClientId() {
+        String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 21; i++) sb.append(alphabet.charAt(random.nextInt(alphabet.length())));
+        return sb.toString();
+    }
+
+    private String readHttpHeaders(InputStream in) throws Exception {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        int matched = 0;
+        byte[] end = {'\r', '\n', '\r', '\n'};
+        int b;
+        while ((b = in.read()) != -1) {
+            buf.write(b);
+            if (b == end[matched]) {
+                matched++;
+                if (matched == 4) break;
+            } else {
+                matched = (b == '\r') ? 1 : 0;
+            }
+            if (buf.size() > 16384) throw new Exception("websocket headers too large");
+        }
+        return buf.toString(StandardCharsets.UTF_8.name());
+    }
+
+    private static final class WsFrame {
+        boolean fin;
+        int opcode;
+        byte[] payload;
+    }
+
+    private WsFrame readWsFrame(InputStream in) throws Exception {
+        int b0 = in.read();
+        if (b0 == -1) return null;
+        int b1 = in.read();
+        if (b1 == -1) return null;
+        WsFrame frame = new WsFrame();
+        frame.fin = (b0 & 0x80) != 0;
+        frame.opcode = b0 & 0x0F;
+        boolean masked = (b1 & 0x80) != 0;
+        long len = b1 & 0x7F;
+        if (len == 126) {
+            len = ((long) readByte(in) << 8) | readByte(in);
+        } else if (len == 127) {
+            len = 0;
+            for (int i = 0; i < 8; i++) len = (len << 8) | readByte(in);
+        }
+        if (len > 16 * 1024 * 1024) throw new Exception("websocket frame too large");
+        byte[] mask = null;
+        if (masked) {
+            mask = new byte[4];
+            readFully(in, mask);
+        }
+        frame.payload = new byte[(int) len];
+        readFully(in, frame.payload);
+        if (masked) {
+            for (int i = 0; i < frame.payload.length; i++) {
+                frame.payload[i] ^= mask[i % 4];
+            }
+        }
+        return frame;
+    }
+
+    private int readByte(InputStream in) throws Exception {
+        int b = in.read();
+        if (b == -1) throw new Exception("websocket stream ended");
+        return b;
+    }
+
+    private void readFully(InputStream in, byte[] buf) throws Exception {
+        int off = 0;
+        while (off < buf.length) {
+            int n = in.read(buf, off, buf.length - off);
+            if (n == -1) throw new Exception("websocket stream ended");
+            off += n;
+        }
+    }
+
+    private void wsSendText(String text) throws Exception {
+        wsSendFrame(0x1, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void wsSendFrame(int opcode, byte[] payload) throws Exception {
+        synchronized (wsSendLock) {
+            OutputStream out = wsOut;
+            if (out == null) throw new Exception("tunnel not connected");
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            buf.write(0x80 | opcode);
+            byte[] mask = new byte[4];
+            new SecureRandom().nextBytes(mask);
+            int len = payload.length;
+            if (len < 126) {
+                buf.write(0x80 | len);
+            } else if (len <= 0xFFFF) {
+                buf.write(0x80 | 126);
+                buf.write((len >> 8) & 0xFF);
+                buf.write(len & 0xFF);
+            } else {
+                buf.write(0x80 | 127);
+                for (int i = 7; i >= 0; i--) buf.write((len >> (8 * i)) & 0xFF);
+            }
+            buf.write(mask);
+            for (int i = 0; i < len; i++) buf.write(payload[i] ^ mask[i % 4]);
+            out.write(buf.toByteArray());
+            out.flush();
         }
     }
 
