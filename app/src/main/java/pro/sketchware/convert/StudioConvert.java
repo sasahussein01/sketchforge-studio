@@ -248,6 +248,9 @@ public final class StudioConvert {
                         + " (" + layoutName + ".xml، " + beans.size() + " عنصر)");
 
                 CodeConv conv = convertCode(code, beans, classToPage, appId);
+                for (String field : conv.fields) {
+                    data.c(page.getJavaName(), 6, field);
+                }
                 // initializeLogic: permissions + init statements
                 ArrayList<BlockBean> init = new ArrayList<>();
                 int bid = 1;
@@ -652,6 +655,7 @@ public final class StudioConvert {
     }
 
     private static final class CodeConv {
+        final List<String> fields = new ArrayList<>();
         final List<String> initStatements = new ArrayList<>();
         final Map<String, List<String>> clicks = new LinkedHashMap<>();
     }
@@ -664,6 +668,14 @@ public final class StudioConvert {
                                         Map<String, String> classToPage, String appId) {
         CodeConv conv = new CodeConv();
         if (code == null || code.isEmpty()) return conv;
+        Matcher fm = Pattern.compile(
+                "(?m)^\\s*(?:private|protected|public)\\s+(?:static\\s+)?(?:final\\s+)?"
+                        + "(int|long|double|float|boolean|String)\\s+(\\w+)\\s*(=[^;]+)?;")
+                .matcher(code);
+        while (fm.find()) {
+            conv.fields.add("private " + fm.group(1) + " " + fm.group(2)
+                    + (fm.group(3) != null ? " " + fm.group(3).trim() : ""));
+        }
         // var -> view id from findViewById
         Map<String, String> varToId = new HashMap<>();
         Matcher m = Pattern.compile(
@@ -1090,6 +1102,9 @@ public final class StudioConvert {
                 .append("import android.widget.*;\n\n");
         sb.append("public class ").append(page.getActivityName())
                 .append(" extends Activity {\n\n");
+        for (android.util.Pair<Integer, String> var : data.k(page.getJavaName())) {
+            if (var.first == 6) sb.append("    ").append(var.second).append(";\n");
+        }
         for (ViewBean b : beans) {
             sb.append("    private ").append(simpleTag(b)).append(' ')
                     .append(b.id).append(";\n");
@@ -1131,6 +1146,7 @@ public final class StudioConvert {
             StringBuilder sb = new StringBuilder();
             for (String line : code.split("\n")) {
                 if (line.contains("addPermission")) continue;
+                if (line.trim().equals(");")) continue;
                 sb.append(line).append('\n');
             }
             return sb.toString();
