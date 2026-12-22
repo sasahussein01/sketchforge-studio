@@ -224,6 +224,8 @@ shot("20-convert-import")
 # Open imported project in design editor
 if sc_id:
     time.sleep(10)
+    tap_text("No", exact=True)
+    time.sleep(3)
     shot("21-imported-editor")
     ui = open("shots/21-imported-editor.xml", encoding="utf-8", errors="ignore").read()
     check("editor shows imported views",

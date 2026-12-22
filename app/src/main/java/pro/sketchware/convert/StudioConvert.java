@@ -208,6 +208,9 @@ public final class StudioConvert {
             lC.a(scId, proj);
             File dataDir = ext(".sketchware/data/" + scId);
             dataDir.mkdirs();
+            for (String sub : new String[]{"images", "sounds", "fonts", "icons"}) {
+                ext(".sketchware/resources/" + sub + "/" + scId).mkdirs();
+            }
 
             jC.a();
             ArrayList<ProjectFileBean> pages = new ArrayList<>();
