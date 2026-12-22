@@ -87,6 +87,8 @@ if tap_text("آلة حاسبة"):
     shot("04a-template-preview")
     if tap_text("إنشاء المشروع"):
         time.sleep(6)
+        tap_text("No", exact=True)  # restore-data dialog if shown
+        time.sleep(2)
         shot("04b-template-editor")
         tapped = tap_text("Run", exact=True)
         if not tapped:
@@ -116,6 +118,8 @@ open("shots/template-test.txt", "w").write(
     "template project built: " + str(template_built))
 
 # Settings: Forge features pinned at the top (no Forge Hub tab anymore)
+tap_text("No", exact=True)
+time.sleep(1)
 tap_xy(125, 175)
 time.sleep(2)
 shot("04e-drawer")
