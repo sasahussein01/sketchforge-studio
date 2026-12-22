@@ -24,7 +24,8 @@ public class PermissionManager {
         ArrayList<String> permList = new ArrayList<>();
         for (Entry<String, ArrayList<BlockBean>> blocks : jC.a(sc_id).b(javaName).entrySet()) {
             for (BlockBean block : blocks.getValue()) {
-                if (block.opCode.equals("addPermission")) {
+                if (block.opCode.equals("addPermission")
+                        && block.parameters != null && !block.parameters.isEmpty()) {
                     String firstParam = block.parameters.get(0);
                     if (!firstParam.trim().isEmpty()) {
                         if (firstParam.startsWith("Manifest")) {
@@ -57,7 +58,9 @@ public class PermissionManager {
     private void removePermission(boolean isAppCompat, ArrayList<String> checkPerm, ArrayList<String> reqPerm) {
         for (Entry<String, ArrayList<BlockBean>> blocks : jC.a(sc_id).b(javaName).entrySet()) {
             for (BlockBean block : blocks.getValue()) {
-                if (block.opCode.equals("removePermission") && !block.parameters.get(0).trim().isEmpty()) {
+                if (block.opCode.equals("removePermission")
+                        && block.parameters != null && !block.parameters.isEmpty()
+                        && !block.parameters.get(0).trim().isEmpty()) {
                     String permission = block.parameters.get(0).startsWith("Manifest") ? block.parameters.get(0) : ("Manifest.permission." + block.parameters.get(0));
                     checkPerm.remove(formatPermission(isAppCompat, permission));
                     reqPerm.remove(permission);
