@@ -229,8 +229,9 @@ def find_palette_item(title):
             if node.get("text", "") == title:
                 m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
                 if m and int(m.group(3)) < 400:  # palette column only
-                    return ((int(m.group(1)) + int(m.group(3))) // 2,
-                            (int(m.group(2)) + int(m.group(4))) // 2)
+                    cy = (int(m.group(2)) + int(m.group(4))) // 2
+                    if 650 < cy < 1750:  # comfortably visible, not under bars
+                        return ((int(m.group(1)) + int(m.group(3))) // 2, cy)
         sh("adb", "shell", "input", "swipe", "175", "1500", "175", "1000", "300")
         time.sleep(0.8)
     return None
@@ -243,8 +244,8 @@ def drag_to_canvas(title, drop_y):
         return False
     x, y = pos
     # Android draganddrop: long-press pick-up, drag, drop on the canvas.
-    sh("adb", "shell", "input", "draganddrop", str(x), str(y),
-       "700", str(drop_y), "2500")
+    sh("adb", "shell", "input", "touchscreen", "draganddrop", str(x), str(y),
+       "650", str(drop_y), "4000")
     time.sleep(2)
     return True
 
@@ -252,6 +253,8 @@ for title, drop_y in [("Assist Chip", 800), ("Filter Chip", 950),
                       ("M3 Slider", 1100), ("Material Switch", 1250),
                       ("M3 Filled Button", 1400)]:
     drag_to_canvas(title, drop_y)
+    if title == "Assist Chip":
+        shot("12a-chip-added")
 shot("12b-material3-added")
 open("shots/material3-test.txt", "w").write("\n".join(drag_log))
 
