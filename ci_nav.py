@@ -37,6 +37,9 @@ def tap_text(needle, exact=False):
     print("not found", needle, flush=True)
     return False
 
+def ui_text():
+    return " ".join(n.get("text", "") for n in nodes())
+
 def tap_xy(x, y):
     sh("adb", "shell", "input", "tap", str(x), str(y))
 
