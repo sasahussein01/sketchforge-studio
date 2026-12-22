@@ -135,21 +135,30 @@ ui = open("shots/31-big-editor-main.xml", encoding="utf-8", errors="ignore").rea
 check("preview not empty (main page views visible)",
       ("main.xml" in ui) and len(ui) > 3000)
 
-# Page navigation: open page selector and switch to another page
+# Page navigation: open the design drawer (END side) and switch page
 navigated = False
-for needle in ["main.xml", "main"]:
-    if tap_text(needle):
-        time.sleep(2)
-        shot("32-big-page-list")
-        listing = ui_text()
-        print("page list ui:", listing[:1000], flush=True)
-        for page in pages[1:]:
-            if page in listing and tap_text(page):
-                time.sleep(3)
-                shot("33-big-editor-page2")
-                navigated = True
-                break
+for attempt in range(3):
+    sh("adb", "shell", "input", "swipe", "1070", "1200", "200", "1200", "350")
+    time.sleep(2)
+    shot("32-big-page-list")
+    listing = ui_text()
+    print("page list ui:", listing[:1500], flush=True)
+    for page in pages[1:]:
+        if (page + ".xml") in listing and tap_text(page + ".xml"):
+            time.sleep(3)
+            shot("33-big-editor-page2")
+            navigated = True
+            break
+        if page in listing and tap_text(page):
+            time.sleep(3)
+            shot("33-big-editor-page2")
+            navigated = True
+            break
+    if navigated:
         break
+    # try tapping the project title / drawer opener at the top
+    sh("adb", "shell", "input", "tap", "540", "175")
+    time.sleep(2)
 check("page navigation to another page", navigated)
 
 # Blocks: Event tab -> onCreate -> logic blocks, must not crash
@@ -185,10 +194,13 @@ for i in range(72):
         shot("37-big-build-success")
         tap_text("CANCEL", exact=True)
         break
-    if "error" in ui_now.lower() and ("build" in ui_now.lower()
-                                     or "failed" in ui_now.lower()):
+    if "Show compile log" in ui_now:
         shot("37-big-build-error")
-        print("build error ui:", ui_now[:1000], flush=True)
+        if tap_text("Show compile log"):
+            time.sleep(3)
+            shot("37b-big-compile-log")
+            open("shots/big-compile-log.txt", "w").write(ui_text())
+            print("compile log:", ui_text()[:3000], flush=True)
         break
     if i % 6 == 0:
         shot(f"37-big-building-{i}")

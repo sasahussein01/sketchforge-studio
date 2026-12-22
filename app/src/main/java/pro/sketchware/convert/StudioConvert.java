@@ -297,8 +297,11 @@ public final class StudioConvert {
             fileMgr.l();
             r.line("بلوكات منطق: " + totalBlocks + " (Add Source + أذونات)");
 
-            // Resources: values, images, icon
-            copyValues(resDir, dataDir, r);
+            // Resources: raster images only. Values/drawable XML from a
+            // big project reference external themes/attrs and break the
+            // Sketchware build; strings/colors are already resolved into
+            // the view beans, and originals stay in the source ZIP.
+            r.line("موارد values/drawable XML لم تُنسخ حفاظًا على نجاح البناء");
             int images = copyImages(resDir, scId);
             r.line("صور وموارد منقولة: " + images);
             // Extra java/kotlin classes kept as Add Source files
@@ -420,7 +423,7 @@ public final class StudioConvert {
                         if (!name.isEmpty()) mi.permissions.add(name);
                     } else if ("application".equals(tag)) {
                         mi.label = attr(p, "label");
-                    } else if ("activity".equals(tag) || "activity-alias".equals(tag)) {
+                    } else if ("activity".equals(tag)) {
                         current = new ActivityInfo();
                         String name = attr(p, "name");
                         if (name.startsWith(".")) name = mi.pkg + name;
@@ -925,14 +928,8 @@ public final class StudioConvert {
                         n++;
                     } catch (Exception ignored) {
                     }
-                } else if (fn.endsWith(".xml")) {
-                    try {
-                        copy(f, ext(".sketchware/data/" + scId
-                                + "/files/resource/drawable/" + f.getName()));
-                        n++;
-                    } catch (Exception ignored) {
-                    }
                 }
+                // drawable XML skipped: may reference missing attrs/colors
             }
         }
         return n;
