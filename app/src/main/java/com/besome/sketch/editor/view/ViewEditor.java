@@ -108,6 +108,8 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
     private Vibrator vibrator;
     private View currentTouchedView = null;
     private boolean isDragged = false;
+    private View lastPaletteTapView;
+    private long lastPaletteTapTime;
     private float posInitX = 0;
     private float posInitY = 0;
     private int minDist = 0;
@@ -342,6 +344,31 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         } else if (!isDragged) {
             if (currentTouchedView instanceof ItemView sy) {
                 a(sy, true);
+            } else if (currentTouchedView instanceof IconBase icon) {
+                // SketchForge: double-tap a palette widget to add it to the
+                // center of the screen (accessible alternative to dragging).
+                long now = System.currentTimeMillis();
+                if (lastPaletteTapView == currentTouchedView
+                        && now - lastPaletteTapTime < 450) {
+                    lastPaletteTapView = null;
+                    ViewBean bean = icon.getBean();
+                    bean.id = generateWidgetId(bean);
+                    int[] loc = new int[2];
+                    viewPane.getLocationOnScreen(loc);
+                    viewPane.updateViewBeanProperties(bean,
+                            loc[0] + viewPane.getWidth() / 2,
+                            loc[1] + viewPane.getHeight() / 3);
+                    jC.a(a).a(b, bean);
+                    if (bean.type == 3 && projectFileBean.fileType
+                            == ProjectFileBean.PROJECT_FILE_TYPE_ACTIVITY) {
+                        jC.a(a).a(projectFileBean.getJavaName(), 1, bean.type,
+                                bean.id, "onClick");
+                    }
+                    a(a(bean, true), true);
+                } else {
+                    lastPaletteTapView = currentTouchedView;
+                    lastPaletteTapTime = now;
+                }
             }
             if (draggingListener != null) {
                 draggingListener.d();
