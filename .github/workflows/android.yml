@@ -27,7 +27,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace --console=plain
+        run: ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -35,3 +35,11 @@ jobs:
           name: sketchforge-studio-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ github.run_id }}
+          path: build.log
+          if-no-files-found: ignore

@@ -26,7 +26,8 @@ jobs:
 
       - name: Build debug APK
         run: |
-          ./gradlew assembleDebug --stacktrace --console=plain
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+          test ${PIPESTATUS[0]} -eq 0
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/sketchforge.apk"
           ls -lh "$GITHUB_WORKSPACE/sketchforge.apk"
 
@@ -56,3 +57,11 @@ jobs:
             shots/
             big-android-studio.zip
           if-no-files-found: warn
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ github.run_id }}
+          path: build.log
+          if-no-files-found: ignore
