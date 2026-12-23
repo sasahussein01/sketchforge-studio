@@ -358,6 +358,31 @@ public final class ForgeProjectWriter {
         return s;
     }
 
+    /**
+     * Material 3 elements need the AppCompat/Material library enabled in
+     * the project, otherwise the built app fails with missing style/attr
+     * resource errors. Enable it (dark theme) like the library manager UI.
+     */
+    private static void enableMaterial3(String scId) {
+        try {
+            com.besome.sketch.beans.ProjectLibraryBean bean = jC.c(scId).c();
+            if (bean == null) {
+                bean = new com.besome.sketch.beans.ProjectLibraryBean(
+                        com.besome.sketch.beans.ProjectLibraryBean.PROJECT_LIB_TYPE_COMPAT);
+            }
+            bean.useYn = com.besome.sketch.beans.ProjectLibraryBean.LIB_USE_Y;
+            if (bean.configurations == null) bean.configurations = new HashMap<>();
+            bean.configurations.put("material3", true);
+            if (!bean.configurations.containsKey("theme")) {
+                bean.configurations.put("theme", "Dark");
+            }
+            jC.c(scId).b(bean);
+            jC.c(scId).k();
+        } catch (Exception e) {
+            android.util.Log.w("ForgeMCP", "enableMaterial3 failed: " + e.getMessage());
+        }
+    }
+
     /** Adds (or updates) one real element on a screen. Returns a summary. */
     public static synchronized String addElement(String scId, JSONObject spec) throws Exception {
         Project pr = load(scId);
@@ -377,6 +402,7 @@ public final class ForgeProjectWriter {
                     + " — visible in the editor now";
         }
         ViewBean bean = makeBean(type, id, props);
+        if (m3Spec(type) != null) enableMaterial3(scId);
         String parent = props == null ? "" : props.optString("parent", "");
         ViewBean parentBean = null;
         for (ViewBean b : beans) if (b.id.equals(parent)) parentBean = b;
