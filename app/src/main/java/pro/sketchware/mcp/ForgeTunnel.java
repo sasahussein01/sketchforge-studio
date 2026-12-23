@@ -156,11 +156,11 @@ public final class ForgeTunnel {
     private OutputStream wsOut;
 
     private void runTunnelmole() throws Exception {
-        // service.tunnelmole.com:80 answers 301 to HTTPS, so connect wss on 443.
+        // Official client endpoint: wss://service.tunnelmole.com:8083
         Socket ws = javax.net.ssl.SSLSocketFactory.getDefault().createSocket();
         ws.setKeepAlive(true);
         ws.setTcpNoDelay(true);
-        ws.connect(new InetSocketAddress("service.tunnelmole.com", 443), 15000);
+        ws.connect(new InetSocketAddress("service.tunnelmole.com", 8083), 15000);
         ((javax.net.ssl.SSLSocket) ws).startHandshake();
         control = ws;
         wsOut = ws.getOutputStream();
@@ -170,7 +170,7 @@ public final class ForgeTunnel {
         new SecureRandom().nextBytes(keyBytes);
         String key = Base64.getEncoder().encodeToString(keyBytes);
         String handshake = "GET / HTTP/1.1\r\n"
-                + "Host: service.tunnelmole.com\r\n"
+                + "Host: service.tunnelmole.com:8083\r\n"
                 + "Upgrade: websocket\r\n"
                 + "Connection: Upgrade\r\n"
                 + "Sec-WebSocket-Key: " + key + "\r\n"
