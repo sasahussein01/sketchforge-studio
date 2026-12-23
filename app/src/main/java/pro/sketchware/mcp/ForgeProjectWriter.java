@@ -214,6 +214,27 @@ public final class ForgeProjectWriter {
         return fallback;
     }
 
+    /** Sets an inject attribute, replacing any existing one (no duplicates). */
+    private static String setInjectAttr(String inject, String attr, String value) {
+        String line = attr + "=\"" + value + "\"";
+        if (inject == null || inject.isEmpty()) return line;
+        String[] lines = inject.split("\n");
+        StringBuilder out = new StringBuilder();
+        boolean replaced = false;
+        for (String l : lines) {
+            if (l.trim().startsWith(attr + "=")) {
+                if (!replaced) {
+                    out.append(out.length() > 0 ? "\n" : "").append(line);
+                    replaced = true;
+                }
+            } else if (!l.trim().isEmpty()) {
+                out.append(out.length() > 0 ? "\n" : "").append(l);
+            }
+        }
+        if (!replaced) out.append(out.length() > 0 ? "\n" : "").append(line);
+        return out.toString();
+    }
+
     private static void applyProperties(ViewBean b, JSONObject p) {
         if (p == null) return;
         String text = p.optString("text", "");
@@ -252,33 +273,36 @@ public final class ForgeProjectWriter {
         else if (gravity.equals("end") || gravity.equals("right")) b.layout.gravity = Gravity.END;
         if (p.has("checked")) b.checked = p.optBoolean("checked") ? 1 : 0;
         if (p.has("progress")) b.progress = dim(p.opt("progress"), b.progress);
-        StringBuilder inject = new StringBuilder(b.inject == null ? "" : b.inject);
+        String inject = b.inject == null ? "" : b.inject;
         if (p.has("cornerRadius")) {
             int r = dim(p.opt("cornerRadius"), 16);
             boolean card = b.convert != null && b.convert.contains("MaterialCardView");
-            inject.append(inject.length() > 0 ? "\n" : "")
-                    .append(card ? "app:cardCornerRadius=\"" : "app:cornerRadius=\"")
-                    .append(r).append("dp\"");
+            inject = setInjectAttr(inject,
+                    card ? "app:cardCornerRadius" : "app:cornerRadius", r + "dp");
         }
         String icon = p.optString("icon", "");
         if (!icon.isEmpty()) {
             String drawable = iconDrawable(icon);
             if (drawable != null) {
                 boolean fab = b.convert != null && b.convert.contains("FloatingActionButton");
-                inject.append(inject.length() > 0 ? "\n" : "")
-                        .append(fab ? "app:srcCompat=\"" : "app:icon=\"")
-                        .append(drawable).append("\"");
+                inject = setInjectAttr(inject,
+                        fab ? "app:srcCompat" : "app:icon", drawable);
             }
         }
         String visibility = p.optString("visibility", "");
         if (visibility.equals("gone") || visibility.equals("invisible")) {
-            inject.append(inject.length() > 0 ? "\n" : "")
-                    .append("android:visibility=\"").append(visibility).append("\"");
+            inject = setInjectAttr(inject, "android:visibility", visibility);
         }
         if (p.has("inject")) {
-            inject.append(inject.length() > 0 ? "\n" : "").append(p.optString("inject"));
+            for (String l : p.optString("inject").split("\n")) {
+                int eq = l.indexOf('=');
+                if (eq > 0) {
+                    String v = l.substring(eq + 1).trim().replaceAll("^\"|\"$", "");
+                    inject = setInjectAttr(inject, l.substring(0, eq).trim(), v);
+                }
+            }
         }
-        b.inject = inject.toString();
+        b.inject = inject;
     }
 
     private static String iconDrawable(String icon) {
