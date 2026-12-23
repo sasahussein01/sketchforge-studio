@@ -200,14 +200,19 @@ if sc_id:
     check("legacy queue consumed", "forge_elements.json.applied" in files)
 
 # ---- open the project in the editor ----
-back()  # MCP -> Settings
-time.sleep(1)
-back()  # Settings -> home
-time.sleep(2)
+# Relaunch the main activity directly (back navigation can leave the app).
+sh("adb", "shell", "am", "start", "-n",
+   "pro.sketchware/pro.sketchware.activities.main.activities.MainActivity")
+time.sleep(8)
 tap_text("Projects", exact=True)
 time.sleep(2)
 shot("mcp06-home-projects")
 opened = tap_text("سما AI")
+if not opened:
+    sh("adb", "shell", "input", "swipe", "540", "1800", "540", "800", "300")
+    time.sleep(2)
+    shot("mcp06b-home-scrolled")
+    opened = tap_text("سما AI")
 time.sleep(8)
 tap_text("No", exact=True)  # restore-data dialog if shown
 time.sleep(3)
