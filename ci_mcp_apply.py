@@ -201,9 +201,15 @@ if sc_id:
 
 # ---- open the project in the editor ----
 # Relaunch the main activity directly (back navigation can leave the app).
+sh("adb", "shell", "am", "force-stop", "pro.sketchware")
+time.sleep(2)
 sh("adb", "shell", "am", "start", "-n",
    "pro.sketchware/pro.sketchware.activities.main.activities.MainActivity")
-time.sleep(8)
+time.sleep(12)
+tap_text("Wait", exact=True)
+time.sleep(2)
+tap_text("OK", exact=True)
+time.sleep(1)
 tap_text("Projects", exact=True)
 time.sleep(2)
 shot("mcp06-home-projects")
