@@ -46,17 +46,25 @@
 - رابط Tunnelmole بصيغة HTTPS. رابط bore الاحتياطي بصيغة HTTP (النفق TCP خام)؛ التوكن يمر عبره، فلا تترك
   الاتصال مفعّلًا بلا حاجة.
 
-## الأدوات (16)
+## الأدوات (17)
 
 - `list_projects` / `get_project` / `create_project` / `update_project`
   (الاسم، الحزمة، الإصدار، علم الأيقونة المخصصة)
 - `list_project_files` / `read_project_file` / `write_project_file`
   (داخل مجلد بيانات المشروع فقط، بلا خروج منه)
-- `add_element` / `add_block`: تُحفظ المواصفات في `forge_elements.json` /
-  `forge_blocks.json` داخل المشروع لتطبيقها في المحرر.
-- `create_custom_block`: يضيف بلوكًا مخصصًا إلى ملف `custom_blocks` للمشروع.
-- `set_permissions`: يحفظ قائمة الأذونات المطلوبة في `forge_permissions.json`.
-- `build_project`: يسجل طلب بناء؛ التجميع الفعلي بزر Run في المحرر.
+- `add_element`: يضيف عنصرًا **حقيقيًا** لصفحة المشروع (Material 3 مثل
+  `M3FilledButton`/`M3AssistChip`/`M3TextFieldOutlined` أو كلاسيكي
+  `textview`/`edittext`/`button`/`listview`) بخصائصه، فيظهر في المحرر
+  وفي التطبيق المبني فورًا.
+- `add_block`: يضيف بلوك منطق **حقيقيًا** (`event` مثل `send_onClick`
+  أو `initializeLogic` + كود Java)، و`add_variable` يضيف متغيرًا.
+- المواصفات المنتظرة من نسخ MCP القديمة (`forge_elements.json` /
+  `forge_blocks.json` / `forge_permissions.json`) تُطبَّق تلقائيًا مرة
+  واحدة عند فتح المشروع، فلا يضيع شغل وكيل سابق.
+- `create_custom_block`: يكتب بلوكًا مخصصًا بصيغة المحرر الحقيقية.
+- `set_permissions`: يطبّق الأذونات كبلوكات `addPermission` حقيقية.
+- `build_project`: يطبّق أي مواصفات منتظرة ويسجل طلب بناء؛ التجميع
+  الفعلي بزر Run في المحرر.
 - `terminal_info` / `run_command`: ترمينال محدود آمن داخل مجلد المشروع
   (قائمة سماح، بلا rm/شبكة/روت، مهلة 15 ثانية، سقف إخراج 64KB).
 - `app_info` / `project_stats`: معلومات التطبيق وإحصائيات مشروع.

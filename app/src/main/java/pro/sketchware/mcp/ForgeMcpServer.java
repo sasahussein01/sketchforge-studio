@@ -229,8 +229,9 @@ public final class ForgeMcpServer {
                 {"list_project_files", "List files of a project. args: sc_id"},
                 {"read_project_file", "Read a project data file (relative path). args: sc_id, path"},
                 {"write_project_file", "Write a project data file (relative path). args: sc_id, path, content"},
-                {"add_element", "Queue a UI element spec into project (forge_elements.json) for the editor. args: sc_id, screen, type, id, properties?"},
-                {"add_block", "Queue a logic block spec into project (forge_blocks.json). args: sc_id, screen, block, properties?"},
+                {"add_element", "Add a REAL UI element to a screen (visible in editor and built app). args: sc_id, screen, type (Material 3 like M3FilledButton/M3AssistChip/M3TextFieldOutlined or classic textview/edittext/button/listview), id, properties? {text,hint,textSize,textColor,background,width,height,margin,padding,gravity,cornerRadius,icon,checked,visibility,parent}"},
+                {"add_block", "Add a REAL logic block. args: sc_id, screen, event (send_onClick, onClick:send, initializeLogic), code (Java Add Source) — or legacy block description"},
+                {"add_variable", "Add a variable declaration to a screen. args: sc_id, screen, declaration"},
                 {"create_custom_block", "Append a custom block to the project custom_blocks file. args: sc_id, name, spec?, code?"},
                 {"set_permissions", "Set requested Android permissions list for project. args: sc_id, permissions[]"},
                 {"build_project", "Request a build: writes forge_build_request.json; build runs from the editor Run button. args: sc_id"},
@@ -323,6 +324,7 @@ public final class ForgeMcpServer {
                 m.put("custom_icon", false);
                 lC.a(id, m);
                 projectDataDir(id).mkdirs();
+                ForgeProjectWriter.ensureMainPage(id);
                 return "created project sc_id=" + id;
             }
             case "update_project": {
@@ -335,6 +337,8 @@ public final class ForgeMcpServer {
                 if (a.has("version_name")) upd.put("sc_ver_name", a.getString("version_name"));
                 if (a.has("version_code")) upd.put("sc_ver_code", a.getString("version_code"));
                 if (a.has("custom_icon")) upd.put("custom_icon", a.getBoolean("custom_icon"));
+                if (a.has("color_primary")) upd.put("color_primary", a.getInt("color_primary"));
+                if (a.has("color_accent")) upd.put("color_accent", a.getInt("color_accent"));
                 lC.b(id, upd);
                 return "updated project " + id;
             }
@@ -352,32 +356,33 @@ public final class ForgeMcpServer {
                 return "written";
             }
             case "add_element":
-                return appendSpec(a, "forge_elements.json");
+                return ForgeProjectWriter.addElement(a.getString("sc_id"), a);
             case "add_block":
-                return appendSpec(a, "forge_blocks.json");
-            case "create_custom_block": {
-                File f = safeFile(a.getString("sc_id"), "custom_blocks");
-                JSONArray arr = f.exists() ? new JSONArray(readText(f)) : new JSONArray();
-                JSONObject b = new JSONObject();
-                b.put("name", a.optString("name", "customBlock"));
-                b.put("spec", a.optString("spec", ""));
-                b.put("code", a.optString("code", ""));
-                arr.put(b);
-                writeText(f, arr.toString(2));
-                return "custom block added: " + b.getString("name");
-            }
+                return ForgeProjectWriter.addBlock(a.getString("sc_id"), a);
+            case "add_variable":
+                return ForgeProjectWriter.addVariable(a.getString("sc_id"), a);
+            case "create_custom_block":
+                return ForgeProjectWriter.createCustomBlock(a.getString("sc_id"), a);
             case "set_permissions": {
                 JSONObject o = new JSONObject();
                 o.put("permissions", a.optJSONArray("permissions"));
                 writeText(safeFile(a.getString("sc_id"), "forge_permissions.json"), o.toString(2));
-                return "permissions saved";
+                String applied = ForgeProjectWriter.setPermissions(
+                        a.getString("sc_id"), a.optJSONArray("permissions"));
+                // Already applied as real blocks; do not re-apply on open.
+                File pf = safeFile(a.getString("sc_id"), "forge_permissions.json");
+                File done = safeFile(a.getString("sc_id"), "forge_permissions.json.applied");
+                if (done.exists()) done.delete();
+                pf.renameTo(done);
+                return applied;
             }
             case "build_project": {
+                int pending = ForgeProjectWriter.applyPending(a.getString("sc_id"));
                 JSONObject o = new JSONObject();
                 o.put("requested_at", System.currentTimeMillis());
                 o.put("note", "Open the project in SketchForge and press Run to build.");
                 writeText(safeFile(a.getString("sc_id"), "forge_build_request.json"), o.toString(2));
-                return "build requested; press Run in the editor to compile";
+                return "build requested (" + pending + " pending spec(s) applied); press Run in the editor to compile";
             }
             case "terminal_info":
                 return "Forge Terminal (MCP restricted)\n"

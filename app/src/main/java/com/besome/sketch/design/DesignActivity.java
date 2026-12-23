@@ -220,6 +220,13 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
     }
 
     private void loadProject(boolean haveSavedState) {
+        // SketchForge MCP: migrate any queued element/block specs from
+        // older MCP versions into real project data before loading, so
+        // agent-built projects open with their elements and code visible.
+        try {
+            pro.sketchware.mcp.ForgeProjectWriter.applyPending(sc_id);
+        } catch (Exception ignored) {
+        }
         projectFile = getDefaultProjectFile();
         jC.a(sc_id, haveSavedState);
         jC.b(sc_id, haveSavedState);
