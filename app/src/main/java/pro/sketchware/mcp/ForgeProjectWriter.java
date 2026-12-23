@@ -349,6 +349,17 @@ public final class ForgeProjectWriter {
         }
         b.id = id;
         applyProperties(b, props);
+        // Sanitize known-invalid inject attrs from older specs so the
+        // built app links: TextInputLayout hint is android:hint, and
+        // Material progress indicators have no app:indeterminate attr.
+        if (b.inject != null) {
+            b.inject = b.inject.replace("app:hint=", "android:hint=")
+                    .replaceAll("(?m)^app:indeterminate=\"[^\"]*\"\n?", "");
+        }
+        if (props != null && props.has("hint")
+                && b.convert != null && b.convert.contains("TextInputLayout")) {
+            b.inject = setInjectAttr(b.inject, "android:hint", props.optString("hint"));
+        }
         return b;
     }
 
