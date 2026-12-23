@@ -259,6 +259,12 @@ for i in range(72):
                 installed = True
             break
 shot("mcp09-after-run")
+if tap_text("Show compile log") or tap_text("Show", exact=True):
+    time.sleep(4)
+    shot("mcp09b-compile-log")
+    log("compile log UI: " + ui_text()[:3000])
+log("sketchware files: " + sh("adb", "shell", "find", "/sdcard/.sketchware",
+                              "-name", "*.log", "-o", "-name", "*error*").stdout[:1000])
 pkg = sh("adb", "shell", "pm", "list", "packages", "com.john.samaai").stdout
 log("package check: " + pkg.strip())
 if "com.john.samaai" not in pkg:
