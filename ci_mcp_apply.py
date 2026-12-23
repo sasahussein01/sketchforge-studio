@@ -263,8 +263,10 @@ if tap_text("Show compile log") or tap_text("Show", exact=True):
     time.sleep(4)
     shot("mcp09b-compile-log")
     log("compile log UI: " + ui_text()[:3000])
-log("sketchware files: " + sh("adb", "shell", "find", "/sdcard/.sketchware",
-                              "-name", "*.log", "-o", "-name", "*error*").stdout[:1000])
+log("compile_log file: " + sh("adb", "shell", "cat",
+        f"/sdcard/.sketchware/data/{sc_id}/compile_log").stdout[:6000])
+log("data dir: " + sh("adb", "shell", "ls", "-la",
+        f"/sdcard/.sketchware/data/{sc_id}").stdout[:1000])
 pkg = sh("adb", "shell", "pm", "list", "packages", "com.john.samaai").stdout
 log("package check: " + pkg.strip())
 if "com.john.samaai" not in pkg:
